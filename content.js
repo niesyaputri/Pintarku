@@ -625,14 +625,43 @@
     return { q: `${a} ${op} ${neg(b)}`, answer: String(ans), options: choices(ans, nearNums(ans, Math.max(2, Math.round(Math.abs(ans) * 0.12)), true)) };
   }
 
+  // Bank kata Susun Kata / Tebak Kata (huruf A–Z saja; spasi boleh)
   const WORDS = {
-    id: { 1: ['BUKU', 'BOLA', 'IKAN', 'MEJA', 'SAPI', 'TOPI', 'KAKI', 'ROTI'], 2: ['RUMAH', 'BUNGA', 'KUCING', 'SEPATU', 'PISANG', 'GAJAH'], 3: ['SEKOLAH', 'PELANGI', 'JENDELA', 'KELINCI', 'SEPEDA'], 4: ['MATAHARI', 'PERPUSTAKAAN', 'KUPU-KUPU', 'BENDERA', 'LAUTAN'].filter((w) => !w.includes('-')), 5: ['FOTOSINTESIS', 'EKOSISTEM', 'PERNAPASAN', 'KONSUMEN'], 6: ['KONDUKTOR', 'REVOLUSI', 'PERIBAHASA', 'NUSANTARA'] },
-    en: { 1: ['CAT', 'DOG', 'RED', 'SUN', 'ONE', 'TEN'], 2: ['APPLE', 'HORSE', 'BREAD', 'MANGO', 'BIRD'], 3: ['MOTHER', 'FATHER', 'SISTER', 'MOUTH'], 4: ['MONDAY', 'FRIDAY', 'SCHOOL', 'SLEEP'], 5: ['HAPPY', 'WATCHES', 'STUDY', 'DIRTY'], 6: ['BEHIND', 'BOUGHT', 'BETWEEN', 'VISITED'] }
+    id: {
+      1: ['BUKU', 'BOLA', 'IKAN', 'MEJA', 'SAPI', 'TOPI', 'KAKI', 'ROTI', 'SUSU', 'BAJU', 'KUDA', 'NASI', 'MATA', 'GIGI', 'PINTU', 'KURSI', 'BEBEK', 'AYAM', 'SAYUR', 'BULAN'],
+      2: ['RUMAH', 'BUNGA', 'KUCING', 'SEPATU', 'PISANG', 'GAJAH', 'JERUK', 'PENSIL', 'KELAS', 'TELUR', 'SEMUT', 'HUJAN', 'PASAR', 'KAPAL', 'LAMPU', 'JAGUNG', 'MANGGA', 'KERETA', 'BINTANG', 'TAMAN'],
+      3: ['SEKOLAH', 'PELANGI', 'JENDELA', 'KELINCI', 'SEPEDA', 'GUNUNG', 'SUNGAI', 'PANTAI', 'KEBUN', 'PETANI', 'NELAYAN', 'DOKTER', 'BENDERA', 'MUSIM', 'TETANGGA', 'KELUARGA', 'JERAPAH', 'KUPU KUPU', 'LAPANGAN', 'SAHABAT'],
+      4: ['MATAHARI', 'PERPUSTAKAAN', 'BENDERA', 'LAUTAN', 'ENERGI', 'FOTOSINTESIS', 'MAGNET', 'GOTONG ROYONG', 'KELURAHAN', 'TOLERANSI', 'PECAHAN', 'KELIPATAN', 'KEBERAGAMAN', 'BUDAYA', 'PULAU', 'PROVINSI', 'TRADISIONAL', 'PERSATUAN', 'IDENTITAS', 'LINGKUNGAN', 'KLOROFIL', 'GESEKAN', 'GRAVITASI', 'NARASI'],
+      5: ['FOTOSINTESIS', 'EKOSISTEM', 'PERNAPASAN', 'KONSUMEN', 'PRODUSEN', 'PENCERNAAN', 'PEREDARAN', 'JANTUNG', 'PARU PARU', 'KERAJAAN', 'PAHLAWAN', 'PROKLAMASI', 'MUSYAWARAH', 'DEMOKRASI', 'VOLUME', 'KECEPATAN', 'GLOBALISASI', 'TEKS PIDATO'],
+      6: ['KONDUKTOR', 'REVOLUSI', 'PERIBAHASA', 'NUSANTARA', 'ROTASI', 'GERHANA', 'TATA SURYA', 'ASTEROID', 'KOORDINAT', 'PIKTOGRAM', 'DIAMETER', 'KERUCUT', 'TABUNG', 'KEARIFAN LOKAL', 'EKSPOR', 'IMPOR', 'PERSUASI', 'EKSPLANASI', 'KONJUNGSI', 'TULANG', 'SENDI', 'OTOT']
+    },
+    en: {
+      1: ['CAT', 'DOG', 'RED', 'SUN', 'ONE', 'TEN', 'PEN', 'BAG', 'HAT', 'EGG', 'BOOK', 'FISH', 'BALL', 'MILK', 'BLUE', 'FOUR'],
+      2: ['APPLE', 'HORSE', 'BREAD', 'MANGO', 'BIRD', 'TABLE', 'CHAIR', 'GREEN', 'SEVEN', 'WATER', 'TIGER', 'PENCIL', 'BANANA', 'YELLOW', 'RABBIT'],
+      3: ['MOTHER', 'FATHER', 'SISTER', 'MOUTH', 'BROTHER', 'FAMILY', 'GARDEN', 'KITCHEN', 'BEDROOM', 'TEACHER', 'FINGER', 'SHOULDER', 'ORANGE', 'PURPLE', 'TWENTY'],
+      4: ['MONDAY', 'FRIDAY', 'SCHOOL', 'SLEEP', 'TUESDAY', 'SUNDAY', 'LIBRARY', 'CANTEEN', 'FRIENDLY', 'CURLY', 'STRAIGHT', 'BEAUTIFUL', 'BEHIND', 'BETWEEN', 'INVITATION', 'BIRTHDAY'],
+      5: ['HAPPY', 'WATCHES', 'STUDY', 'DIRTY', 'HOSPITAL', 'MARKET', 'BREAKFAST', 'DINNER', 'HOLIDAY', 'WEATHER', 'MORNING', 'EVENING', 'DOCTOR', 'FARMER'],
+      6: ['BEHIND', 'BOUGHT', 'BETWEEN', 'VISITED', 'HEALTHY', 'VEGETABLE', 'EXERCISE', 'RECYCLE', 'EARTHQUAKE', 'FLOOD', 'RAINY', 'CLOUDY', 'FIREFIGHTER', 'POLICE', 'PILOT', 'CHEF']
+    }
   };
+  // Pasangan Kartu Ingatan bawaan. Sumber lain: perkalian acak & materi ujian (lihat app.js)
   const MEMORY_SETS = {
-    low: [['🐱', 'cat'], ['🐶', 'dog'], ['🍎', 'apple'], ['🐟', 'fish'], ['⭐', 'star'], ['🌸', 'flower']],
-    mid: [['3 × 4', '12'], ['5 × 6', '30'], ['7 × 8', '56'], ['9 × 3', '27'], ['6 × 6', '36'], ['8 × 4', '32']],
-    high: [['1/2', '50%'], ['1/4', '25%'], ['3/4', '75%'], ['1/5', '20%'], ['0,1', '10%'], ['2/5', '40%']]
+    low: [
+      { name: 'Gambar ↔ kata Inggris', pairs: [['🐱', 'cat'], ['🐶', 'dog'], ['🍎', 'apple'], ['🐟', 'fish'], ['⭐', 'star'], ['🌸', 'flower'], ['🐦', 'bird'], ['🚗', 'car'], ['☀️', 'sun'], ['🌙', 'moon'], ['🏠', 'house'], ['🍌', 'banana'], ['🐮', 'cow'], ['🐘', 'elephant'], ['📚', 'book'], ['⚽', 'ball']] },
+      { name: 'Angka ↔ kata', pairs: [['3', 'tiga'], ['5', 'lima'], ['7', 'tujuh'], ['8', 'delapan'], ['9', 'sembilan'], ['10', 'sepuluh'], ['12', 'dua belas'], ['15', 'lima belas'], ['20', 'dua puluh'], ['11', 'sebelas']] },
+      { name: 'Hewan ↔ tempat hidup', pairs: [['🐟 ikan', 'air'], ['🐪 unta', 'gurun'], ['🐧 penguin', 'kutub'], ['🐒 monyet', 'hutan'], ['🦀 kepiting', 'pantai'], ['🐄 sapi', 'padang rumput']] }
+    ],
+    mid: [
+      { name: 'Kata Indonesia ↔ Inggris', pairs: [['meja', 'table'], ['kursi', 'chair'], ['jendela', 'window'], ['pintu', 'door'], ['ibu', 'mother'], ['ayah', 'father'], ['kakak perempuan', 'sister'], ['dapur', 'kitchen'], ['kantin', 'canteen'], ['perpustakaan', 'library'], ['tinggi', 'tall'], ['pendek', 'short'], ['keriting', 'curly'], ['lurus', 'straight'], ['senin', 'Monday'], ['minggu', 'Sunday']] },
+      { name: 'Lawan kata', pairs: [['besar', 'kecil'], ['panas', 'dingin'], ['tinggi', 'rendah'], ['siang', 'malam'], ['rajin', 'malas'], ['jauh', 'dekat'], ['berat', 'ringan'], ['senang', 'sedih'], ['cepat', 'lambat'], ['kaya', 'miskin'], ['naik', 'turun'], ['buka', 'tutup']] },
+      { name: 'Pecahan ↔ cara baca', pairs: [['1/2', 'setengah'], ['1/4', 'seperempat'], ['3/4', 'tiga perempat'], ['1/3', 'sepertiga'], ['2/5', 'dua perlima'], ['1/10', 'sepersepuluh'], ['2/3', 'dua pertiga']] }
+    ],
+    high: [
+      { name: 'Pecahan ↔ persen', pairs: [['1/2', '50%'], ['1/4', '25%'], ['3/4', '75%'], ['1/5', '20%'], ['0,1', '10%'], ['2/5', '40%'], ['3/5', '60%'], ['1/10', '10%'], ['0,25', '25%'], ['4/5', '80%'], ['0,05', '5%'], ['1/20', '5%']].filter((p, i, a) => a.findIndex((x) => x[1] === p[1]) === i) },
+      { name: 'Provinsi ↔ ibu kota', pairs: [['Jawa Barat', 'Bandung'], ['Jawa Tengah', 'Semarang'], ['Jawa Timur', 'Surabaya'], ['Bali', 'Denpasar'], ['Sumatra Utara', 'Medan'], ['Sumatra Barat', 'Padang'], ['Aceh', 'Banda Aceh'], ['Riau', 'Pekanbaru'], ['Sulawesi Selatan', 'Makassar'], ['Kalimantan Timur', 'Samarinda'], ['NTB', 'Mataram'], ['Lampung', 'Bandar Lampung']] },
+      { name: 'Bangun ruang ↔ ciri', pairs: [['kubus', '6 sisi persegi'], ['balok', '6 sisi persegi panjang'], ['tabung', '3 sisi, 2 lingkaran'], ['kerucut', '1 titik puncak'], ['bola', '1 sisi lengkung'], ['limas segi empat', '5 sisi']] },
+      { name: 'Planet & tata surya', pairs: [['Merkurius', 'paling dekat Matahari'], ['Jupiter', 'planet terbesar'], ['Saturnus', 'bercincin indah'], ['Bumi', 'planet kita'], ['Mars', 'planet merah'], ['Bulan', 'satelit Bumi']] }
+    ]
   };
 
   window.PK_CONTENT = { SUBJECTS, quickMath, WORDS, MEMORY_SETS, util: { rnd, pick, shuffle, pickName } };
