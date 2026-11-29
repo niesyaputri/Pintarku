@@ -1,11 +1,11 @@
-/* PintarKu v1.6 — aplikasi belajar kelas 1–6 + Paket ASAS dari kisi-kisi sekolah
+/* PintarKu v1.7 — aplikasi belajar kelas 1–6 + Paket ASAS dari kisi-kisi sekolah
    Created by CreanovativeCo. Data tersimpan di perangkat (offline). */
 (function () {
   'use strict';
   const C = window.PK_CONTENT;
   const CFG = window.PK_CONFIG || {};
   const BUILTIN_PACKS = window.PK_PACKS || [];
-  const VERSION = '1.6';
+  const VERSION = '1.7';
   const KEY = 'pintarku.v1';
   const AVATARS = ['🦊', '🐼', '🐯', '🐰', '🦄', '🐸', '🐧', '🦁', '🐨', '🐙', '🦋', '🐬'];
   const CALLS = ['Mommy & Daddy', 'Mommy', 'Daddy', 'Mama', 'Ayah', 'Umi', 'Abi'];
@@ -56,6 +56,7 @@
     (d.kids || []).forEach((k) => { k.taskDone = k.taskDone || {}; });
     d.packAt = d.packAt || {}; // waktu simpan paket impor yang sudah sinkron
     d.gmem = d.gmem || {}; // soal game yang sudah keluar (per anak, di HP ini)
+    d.books = d.books || []; // buku latihan hasil impor
     d.qmem = d.qmem || {}; // catatan soal per anak (hanya di HP ini): { kidId: { soal: {n, w, r}, '@round': { bucket: n } } }
     return d;
   }
@@ -138,20 +139,25 @@
   }
   // paket soal hasil impor ikut sinkron lewat Google Sheet: HP Orang Tua mengirim, semua HP mengambil
   function pushPack(id) {
-    const p = S.packs.find((x) => x.id === id); const at = Date.now(); S.packAt[id] = at;
+    const p = id.startsWith('book:') ? S.books.find((x) => 'book:' + x.id === id) : S.packs.find((x) => x.id === id); const at = Date.now(); S.packAt[id] = at;
     if (!connected()) return;
     S.outbox = S.outbox.filter((o) => !(o.action === 'savePack' && o.data.id === id));
     S.outbox.push(p ? { action: 'savePack', data: { id, at, json: JSON.stringify(p) } } : { action: 'savePack', data: { id, at, deleted: true } });
   }
   async function syncPacks(d) {
     if (!Array.isArray(d.packs)) return false; // Code.gs lama: belum mendukung sinkron paket
-    if (isParentPhone()) S.packs.forEach((p) => { if (!S.packAt[p.id] && !d.packs.some((m) => m.id === p.id)) pushPack(p.id); });
+    if (isParentPhone()) { S.packs.forEach((p) => { if (!S.packAt[p.id] && !d.packs.some((m) => m.id === p.id)) pushPack(p.id); }); S.books.forEach((b) => { const id = 'book:' + b.id; if (!S.packAt[id] && !d.packs.some((m) => m.id === id)) pushPack(id); }); }
     const need = d.packs.filter((m) => Number(m.at) > (S.packAt[m.id] || 0) && !S.outbox.some((o) => o.action === 'savePack' && o.data.id === m.id));
     if (!need.length) return false;
     const res = await apiGetPacks(need.map((m) => m.id));
     if (!res || !res.ok) return false;
     let changed = false;
     res.packs.forEach((r) => {
+      if (r.id.startsWith('book:')) { // buku latihan
+        if (r.deleted === '1') { S.books = S.books.filter((x) => 'book:' + x.id !== r.id); S.packAt[r.id] = Number(r.at); changed = true; return; }
+        try { const b = JSON.parse(r.json); if (!validBook(b)) return; S.books = S.books.filter((x) => x.id !== b.id).concat([b]); S.packAt[r.id] = Number(r.at); changed = true; } catch (e) { /* potongan belum lengkap */ }
+        return;
+      }
       if (r.deleted === '1') { S.packs = S.packs.filter((x) => x.id !== r.id); S.packAt[r.id] = Number(r.at); changed = true; return; }
       try { const p = JSON.parse(r.json); if (!validPack(p)) return; S.packs = S.packs.filter((x) => x.id !== r.id).concat([p]); S.packAt[r.id] = Number(r.at); changed = true; } catch (e) { /* potongan belum lengkap: coba lagi nanti */ }
     });
@@ -179,8 +185,8 @@
     }
   }
   function queueOp(action, data) { applyLocal({ action, data }); if (connected()) S.outbox.push({ action, data }); save(); syncSoon(300); }
-  function kidState(k) { return { xp: k.xp, streak: k.streak, lastDay: k.lastDay, progress: k.progress, log: k.log.slice(0, 80), games: k.games, badges: k.badges, taskDone: k.taskDone || {} }; }
-  function applyState(k, st, at) { Object.assign(k, { xp: st.xp || 0, streak: st.streak || 0, lastDay: st.lastDay || null, progress: st.progress || {}, log: st.log || [], games: st.games || {}, badges: st.badges || [], taskDone: st.taskDone || {} }); k.stateAt = at; }
+  function kidState(k) { return { xp: k.xp, streak: k.streak, lastDay: k.lastDay, progress: k.progress, log: k.log.slice(0, 80), games: k.games, badges: k.badges, taskDone: k.taskDone || {}, books: k.books || {} }; }
+  function applyState(k, st, at) { Object.assign(k, { xp: st.xp || 0, streak: st.streak || 0, lastDay: st.lastDay || null, progress: st.progress || {}, log: st.log || [], games: st.games || {}, badges: st.badges || [], taskDone: st.taskDone || {}, books: st.books || {} }); k.stateAt = at; }
   function touchKid(k) { k.stateAt = Date.now(); save(); if (isKidPhone() && k.id === S.sync.kidId) syncSoon(1500); }
   function mergeRemote(d) {
     const st = d.settings || {};
@@ -305,6 +311,7 @@
     if (tf.type === 'latihan') return `${s ? s.name : ''} · ${b ? b.title : ''} — latihan ${tf.target}x`;
     if (tf.type === 'kartu') return `${s ? s.name : ''} · ${b ? b.title : ''} — baca kartu materi`;
     if (tf.type === 'simulasi') return `Simulasi ${s ? s.name : 'campuran'}${tf.target > 1 ? ' ' + tf.target + 'x' : ''}`;
+    if (tf.type === 'buku') { const bk_ = bookById(tf.subj); return `${bk_ ? bk_.title + ' (kelas ' + bk_.grade + ')' : 'Buku latihan'} — ${tf.target} halaman`; }
     return tf.title || 'Tugas';
   }
   function kidTasksCard(k) {
@@ -497,6 +504,7 @@
         <div class="statbox"><b>⭐ ${k.xp}</b><span>XP · Level ${lv}</span><div class="xpbar"><i style="width:${into}%"></i></div></div>
         <div class="statbox"><b>🏅 ${k.badges.length}</b><span>lencana</span></div>
       </div>
+      ${bookHomeCard(k)}
       <div class="card small" style="font-weight:700">${doneToday ? `🎉 Kamu sudah belajar hari ini. ${esc(caller())} bangga!` : '🌤️ Yuk, belajar 10 menit hari ini. Pilih satu mapel di bawah!'}</div>
       ${pack ? `<div class="row between"><h2>Mapel ujian</h2><span class="muted small">urut sesuai jadwal</span></div>
       <div class="grid4">${pack.subjects.map((s) => `<button class="mini" style="background:${s.color}" data-act="packSubj" data-s="${s.id}"><span class="ico">${s.icon}</span><span class="nm">${esc(s.name)}</span><span class="pc">${subjReady(k, s)}%</span></button>`).join('')}</div>` : ''}
@@ -789,13 +797,325 @@
     const k = kid();
     return `${topbar('🎮 Main', '', `<button class="avatar" data-act="who" aria-label="Ganti anak">${k.avatar}</button>`)}
     <div class="stack">
-      <p class="muted small" style="margin:0">${Object.values(GAME_NAME).length} permainan. Soal yang sudah keluar tidak diulang sampai semua dicoba.</p>
+      ${booksSection(k)}
+      <p class="muted small" style="margin:6px 0 0">${Object.values(GAME_NAME).length} permainan. Soal yang sudah keluar tidak diulang sampai semua dicoba.</p>
       ${GAME_MENU.map(([sec, items]) => `<h2 style="margin:6px 0 0">${sec}</h2>${items.map(([id, ico, name, desc, rec]) => `<button class="list-item" data-act="game" data-id="${id}"><span class="ico" style="background:var(--game)">${ico}</span><span class="meta"><h3>${name}</h3><span class="muted small">${desc}${k.games[id] ? ` · rekor ${k.games[id]}${rec || ''}` : ''}</span></span>›</button>`).join('')}`).join('')}
       ${rewardsCard(k)}
       <h2>Lencanaku</h2>
       <div class="card"><div class="row wrap">${BADGES.map((b) => `<span class="pill" style="${k.badges.includes(b.id) ? '' : 'opacity:.35'}">${b.icon} ${b.name}</span>`).join('')}</div></div>
       ${footer()}
     </div>${tabbar('main')}`;
+  };
+
+  // ---------- BUKU LATIHAN v1.7 (lembar kerja CreanovativeCo jadi kuis) ----------
+  // Data buku: books.js (bawaan) + buku hasil impor (S.books, ikut sinkron seperti paket soal).
+  // Progres per anak: k.books[bookId][nomorHalaman] = skor terbaik.
+  const BOOKS_BUILTIN = window.PK_BOOKS || [];
+  function allBooks() { const m = new Map(); BOOKS_BUILTIN.forEach((b) => m.set(b.id, b)); (S.books || []).forEach((b) => m.set(b.id, b)); return [...m.values()]; }
+  const bookById = (id) => allBooks().find((b) => b.id === id);
+  const validBook = (b) => b && b.kind === 'book' && typeof b.id === 'string' && typeof b.title === 'string' && Array.isArray(b.pages) && b.pages.every((p) => p.n && Array.isArray(p.acts));
+  const bookProg = (k, b) => ((k.books || {})[b.id] || {});
+  const bookTotal = (b) => b.pts || 10;
+  function bookStats(k, b) { const pr = bookProg(k, b); const done = Object.keys(pr).length; const sum = Object.values(pr).reduce((a, v) => a + v, 0); const next = (b.pages.find((p) => pr[p.n] === undefined) || b.pages[0]).n; return { done, n: b.pages.length, avg: done ? Math.round(sum / done / bookTotal(b) * 100) : 0, next, stars: Object.values(pr).reduce((a, v) => a + bkStars(v, bookTotal(b)), 0) }; }
+  const bkStars = (v, t) => (v / t >= 0.9 ? 3 : v / t >= 0.7 ? 2 : 1);
+  const kidBooks = (k) => { const all = allBooks(); const mine = all.filter((b) => b.grade === k.grade); return { mine, other: all.filter((b) => b.grade !== k.grade) }; };
+  const themeOf = (b, n) => (b.themes || []).find((t) => n >= t.from && n <= t.to) || { name: b.title, icon: b.icon || '📘' };
+
+  // daftar buku di tab Main
+  function booksSection(k) {
+    const { mine, other } = kidBooks(k); if (!mine.length && !other.length) return '';
+    const row = (b) => { const st = bookStats(k, b); return `<button class="list-item" data-act="bookOpen" data-id="${esc(b.id)}"><span class="ico" style="background:${b.color || '#E3D7FF'}">${b.icon || '📘'}</span><span class="meta"><h3>${esc(b.title)} · Kelas ${b.grade}</h3><span class="muted small">${st.done ? `${st.done}/${st.n} halaman · ⭐ ${st.stars} · rata-rata ${st.avg}` : `${st.n} halaman · ${(b.themes || []).length} tema · mulai dari halaman 1`}</span></span>›</button>`; };
+    const showOther = view.bkOther || !mine.length;
+    return `<h2 style="margin:6px 0 0">📘 Buku Latihan</h2>${mine.map(row).join('')}
+      ${other.length ? (showOther ? other.map(row).join('') : `<button class="btn ghost" data-act="bkOther">Lihat buku kelas lain (${other.length})</button>`) : ''}`;
+  }
+
+  // halaman buku: star chart per tema
+  VIEWS.book = () => {
+    const k = kid(); const b = bookById(view.id); if (!b) return VIEWS.main();
+    const pr = bookProg(k, b); const st = bookStats(k, b); const T = bookTotal(b);
+    const themes = b.themes && b.themes.length ? b.themes : [{ name: b.title, icon: b.icon || '📘', from: 1, to: b.pages.length }];
+    return `${topbar(`${b.icon || '📘'} ${esc(b.title)}`, 'tabMain')}
+    <div class="stack">
+      <div class="hero"><div class="small" style="font-weight:800;color:#6B4A8C">${esc((b.brand || '').toUpperCase())} · KELAS ${b.grade}</div>
+        <div style="font-size:20px;font-weight:900;line-height:1.25">${st.done ? `${st.done} dari ${st.n} halaman selesai` : `${st.n} lembar kerja seru menunggumu!`}</div>
+        <div class="small muted">Satu halaman = ${b.pages[0].acts.length} aktivitas, nilai maksimal ${T}. ${st.done ? `⭐ ${st.stars} bintang · rata-rata ${st.avg}` : 'Kerjakan berurutan, makin lama makin menantang.'}</div>
+        <button class="btn" style="margin-top:12px" data-act="bkStart" data-n="${st.next}">${st.done ? `Lanjut ke halaman ${st.next} →` : 'Mulai halaman 1 →'}</button></div>
+      ${themes.map((t) => `<div class="card stack"><div class="row between"><h3>${t.icon || ''} ${esc(t.name)}</h3><span class="small muted">${esc(t.level || `hlm ${t.from}–${t.to}`)}</span></div>
+        <div class="bk-chart">${b.pages.filter((p) => p.n >= t.from && p.n <= t.to).map((p) => { const v = pr[p.n]; const s = v === undefined ? 0 : bkStars(v, T); return `<button class="bk-pg s${s}" data-act="bkStart" data-n="${p.n}"><b>${p.n}</b><span>${v === undefined ? '' : `${'★'.repeat(s)}`}</span></button>`; }).join('')}</div></div>`).join('')}
+      <p class="small muted center">★★★ nilai ≥ 90% · ★★ ≥ 70% · ★ selesai. Halaman boleh diulang; yang dicatat nilai terbaik.</p>
+      ${footer()}
+    </div>${tabbar('main')}`;
+  };
+
+  // ----- daftar isian (blank) setiap aktivitas
+  const BK_TOK = /\[_\]|\[\?\]|\{[^{}]*\}|\n/g;
+  function bkBlanks(act) {
+    if (act.x === 'cells') { const out = []; let j = 0; act.g.forEach((v, i) => { if (v === null) out.push({ id: 'c' + i, ans: String(act.a[j++]), kind: 'in' }); }); return out; }
+    if (act.x === 'multi') return [{ id: 'ms', ans: act.a, kind: 'ms' }];
+    const out = [];
+    act.it.forEach((it, i) => {
+      if (it.pt) { out.push({ id: i + '.pt', ans: it.a[0], kind: 'pt' }); return; }
+      let j = 0; (it.q.match(/\[_\]|\[\?\]/g) || []).forEach((m) => { out.push({ id: `${i}.${j}`, ans: String(it.a[j]), kind: m === '[?]' ? 'ch' : 'in', opts: it.o, strict: !!it.strict }); j++; });
+    });
+    return out;
+  }
+  // kunci yang dibutuhkan papan angka
+  function bkKeys(act) {
+    const ans = bkBlanks(act).filter((x) => x.kind === 'in').map((x) => x.ans).join('|');
+    const ex = [];
+    if (/\./.test(ans)) ex.push('.'); if (/\//.test(ans)) ex.push('/'); if (/\d \d/.test(ans)) ex.push(' '); if (/:/.test(ans)) ex.push(':'); if (/[−-]/.test(ans)) ex.push('−');
+    return ex;
+  }
+  // samakan jawaban: koma ribuan, tanda minus, pecahan, desimal, campuran
+  const bkNorm = (s) => String(s == null ? '' : s).trim().replace(/[−–]/g, '-').replace(/\s+/g, ' ').replace(/(\d),(?=\d{3}(\D|$))/g, '$1').replace(/^0+(?=\d)/, '').toLowerCase();
+  function bkNum(s) {
+    const t = bkNorm(s).replace(/%$/, ''); let m;
+    if ((m = t.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) return (m[1] ? -1 : 1) * (Number(m[2]) + Number(m[3]) / Number(m[4]));
+    if ((m = t.match(/^(-?\d+)\/(\d+)$/))) return Number(m[2]) ? Number(m[1]) / Number(m[2]) : null;
+    if (/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return parseFloat(t);
+    return null;
+  }
+  function bkEq(u, a, strict) {
+    if (u == null || u === '') return false;
+    const U = bkNorm(u), A = bkNorm(a); if (U === A) return true;
+    if (A.includes(':') && U.replace('.', ':') === A) return true;
+    const x = bkNum(U), y = bkNum(A); if (x === null || y === null || Math.abs(x - y) > 1e-9) return false;
+    return strict ? 'almost' : true;
+  }
+
+  // ----- tampilan teks soal: pecahan {a/b}, campuran {w a/b}, pangkat {^n}, bentuk {star}, isian [_] / [?]
+  const SHAPES = {
+    star: '<svg viewBox="0 0 24 24" class="bk-sh"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#F2B544"/></svg>',
+    square: '<svg viewBox="0 0 24 24" class="bk-sh"><rect x="3" y="3" width="18" height="18" rx="3" fill="#5BA4E0"/></svg>',
+    circle: '<svg viewBox="0 0 24 24" class="bk-sh"><circle cx="12" cy="12" r="10" fill="#FFD54F" stroke="#F9A825" stroke-width="2"/></svg>',
+    triangle: '<svg viewBox="0 0 24 24" class="bk-sh"><path d="M12 3l10 18H2z" fill="#80CBC4" stroke="#26A69A" stroke-width="2" stroke-linejoin="round"/></svg>',
+    dot: '<svg viewBox="0 0 24 24" class="bk-sh"><circle cx="12" cy="12" r="7" fill="#E5533D"/></svg>',
+  };
+  // warna bentuk Shape Code mengikuti buku (lingkaran hijau)
+  const SHAPES6 = Object.assign({}, SHAPES, { circle: '<svg viewBox="0 0 24 24" class="bk-sh"><circle cx="12" cy="12" r="10" fill="#5DBB9A"/></svg>', triangle: '<svg viewBox="0 0 24 24" class="bk-sh"><path d="M12 3l10 18H2z" fill="#F28B82"/></svg>' });
+  function bkMarkup(q, i, ctx) {
+    let j = 0;
+    const blank = (ch) => { const id = `${i}.${j++}`; return ch ? bkChoiceBox(id, ctx) : bkInBox(id, ctx); };
+    const part = (s) => (s === '[_]' ? blank(false) : esc(s));
+    return q.replace(BK_TOK, '\u0000$&\u0000').split('\u0000').map((t) => {
+      if (!t) return '';
+      if (t === '\n') return '<br>';
+      if (t === '[_]') return blank(false);
+      if (t === '[?]') return blank(true);
+      if (t[0] === '{' && t.slice(-1) === '}') {
+        const b = t.slice(1, -1); let m;
+        if ((m = b.match(/^\^(.+)$/))) return `<sup>${esc(m[1])}</sup>`;
+        if (ctx.shapes[b]) return ctx.shapes[b];
+        if ((m = b.match(/^(\S+) (\S+)\/(\S+)$/))) return `${part(m[1])}<span class="vf"><span>${part(m[2])}</span><span>${part(m[3])}</span></span>`;
+        if ((m = b.match(/^(\S+)\/(\S+)$/))) return `<span class="vf"><span>${part(m[1])}</span><span>${part(m[2])}</span></span>`;
+        return esc(t);
+      }
+      return esc(t);
+    }).join('');
+  }
+  function bkRes(id, ctx) { return ctx.res ? ctx.res[id] : undefined; }
+  function bkInBox(id, ctx) {
+    const v = ctx.vals[id]; const r = bkRes(id, ctx); const cls = r === undefined ? (ctx.sel === id ? 'on' : '') : r === true ? 'ok' : 'no';
+    const wrong = r !== undefined && r !== true;
+    if (id[0] === 'c') return `<button class="bk-b cell ${cls}" data-act="bkSel" data-b="${id}" ${r !== undefined ? 'disabled' : ''}>${wrong ? `<s>${v ? esc(v) : '–'}</s><small class="fx">${esc(ctx.ans[id])}</small>` : v ? esc(v) : '&nbsp;'}</button>`;
+    return `<button class="bk-b ${cls}" data-act="bkSel" data-b="${id}" ${r !== undefined ? 'disabled' : ''}>${wrong ? `<s>${v ? esc(v) : '–'}</s>` : v ? esc(v) : '&nbsp;'}</button>${wrong ? `<span class="bk-fix">${esc(ctx.ans[id])}</span>` : ''}`;
+  }
+  function bkChoiceBox(id, ctx) {
+    const v = ctx.vals[id]; const r = bkRes(id, ctx); const cls = r === undefined ? '' : r === true ? 'ok' : 'no';
+    const fix = r !== undefined && r !== true ? `<span class="bk-fix">${esc(ctx.ans[id])}</span>` : '';
+    return `<span class="bk-b ch ${cls}">${v ? esc(v) : '?'}</span>${fix}`;
+  }
+
+  // ----- gambar (SVG) untuk soal yang butuh gambar
+  const svgT = (x, y, s, opt = '') => `<text x="${x}" y="${y}" ${opt}>${esc(s)}</text>`;
+  function bkFig(f, ctx) {
+    if (!f) return '';
+    const W = (w, h, body, cls = '') => `<svg class="bk-fig ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%">${body}</svg>`;
+    if (f.k === 'vop') {
+      return `<div class="bk-vop"><div>${esc(f.a)}</div><div><span class="op">${esc(f.op)}</span>${esc(f.b)}</div></div>`;
+    }
+    if (f.k === 'div') return `<div class="bk-div"><span class="d">${esc(f.d)}</span><span class="n">${esc(f.n)}</span></div>`;
+    if (f.k === 'rect') return W(220, 120, `<rect x="20" y="10" width="140" height="80" rx="4" class="sh"/>${svgT(90, 112, f.w, 'text-anchor="middle"')}${svgT(168, 55, f.h)}`);
+    if (f.k === 'lshape') {
+      const S_ = 120 / Math.max(f.bottom, f.left); const B = f.bottom * S_, L = f.left * S_, T = f.top * S_, R = f.right * S_; const x0 = 34, y0 = 10;
+      const pts = [[x0, y0], [x0 + T, y0], [x0 + T, y0 + (L - R)], [x0 + B, y0 + (L - R)], [x0 + B, y0 + L], [x0, y0 + L]].map((p) => p.join(',')).join(' ');
+      return W(230, L + 40, `<polygon points="${pts}" class="sh"/>${svgT(x0 + T / 2, y0 - 2 + 0, `${f.top} ${f.u}`, 'text-anchor="middle" dy="-2"')}${svgT(x0 - 4, y0 + L / 2, `${f.left} ${f.u}`, 'text-anchor="end"')}${svgT(x0 + B + 4, y0 + (L - R) + R / 2, `${f.right} ${f.u}`)}${svgT(x0 + B / 2, y0 + L + 18, `${f.bottom} ${f.u}`, 'text-anchor="middle"')}`).replace('viewBox="0 0', 'viewBox="0 -12');
+    }
+    if (f.k === 'tri') return W(220, 120, `<polygon points="20,90 180,90 140,15" class="sh"/><line x1="140" y1="15" x2="140" y2="90" class="dash"/>${svgT(100, 112, f.b, 'text-anchor="middle"')}${svgT(135, 62, f.h, 'text-anchor="end"')}`);
+    if (f.k === 'box') return W(240, 140, `<polygon points="50,50 150,50 150,120 50,120" class="sh"/><polygon points="50,50 80,25 180,25 150,50" class="sh2"/><polygon points="150,50 180,25 180,95 150,120" class="sh3"/>${svgT(100, 136, f.l, 'text-anchor="middle"')}${svgT(45, 88, f.h, 'text-anchor="end"')}${svgT(170, 118, f.w)}`);
+    if (f.k === 'clock') {
+      const [h, m] = f.t.split(':').map(Number); const a1 = ((h % 12) + m / 60) * 30, a2 = m * 6; const hand = (a, r, w) => `<line x1="60" y1="60" x2="${60 + r * Math.sin(a * Math.PI / 180)}" y2="${60 - r * Math.cos(a * Math.PI / 180)}" stroke="var(--ink)" stroke-width="${w}" stroke-linecap="round"/>`;
+      return W(120, 120, `<circle cx="60" cy="60" r="54" fill="#fff" stroke="var(--ink)" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * 30 * Math.PI / 180; return svgT(60 + 42 * Math.sin(a), 60 - 42 * Math.cos(a) + 5, String(i + 1), 'text-anchor="middle" class="ck"'); }).join('')}${hand(a1, 28, 5)}${hand(a2, 40, 3)}<circle cx="60" cy="60" r="4" fill="var(--ink)"/>`);
+    }
+    if (f.k === 'angle') {
+      const a = f.deg * Math.PI / 180; const vx = f.deg > 90 ? 105 : 30; const x = vx + 95 * Math.cos(a), y = 100 - 95 * Math.sin(a);
+      const arc = f.deg === 90 ? `<path d="M${vx + 15},100 L${vx + 15},85 L${vx},85" fill="none" stroke="#E5533D" stroke-width="2"/>` : `<path d="M${vx + 22},100 A22,22 0 0,0 ${vx + 22 * Math.cos(a)},${100 - 22 * Math.sin(a)}" fill="none" stroke="#E5533D" stroke-width="2"/>`;
+      return W(210, 110, `<line x1="${vx}" y1="100" x2="${vx + 100}" y2="100" class="ray"/><line x1="${vx}" y1="100" x2="${x}" y2="${y}" class="ray"/>${arc}<circle cx="${vx}" cy="100" r="4" fill="#7E57C2"/>`);
+    }
+    if (f.k === 'mangle') {
+      if (f.type === 'right') { const a = f.known * Math.PI / 180; return W(170, 120, `<line x1="30" y1="105" x2="150" y2="105" class="ray"/><line x1="30" y1="105" x2="30" y2="10" class="ray"/><line x1="30" y1="105" x2="${30 + 95 * Math.cos(a)}" y2="${105 - 95 * Math.sin(a)}" class="ray"/><path d="M30,90 L45,90 L45,105" fill="none" stroke="#999" stroke-width="1.5"/>${svgT(30 + 52 * Math.cos(a / 2), 105 - 52 * Math.sin(a / 2) + 4, `${f.known}°`, 'class="red"')}${svgT(30 + 40 * Math.cos((a + Math.PI / 2) / 2), 105 - 40 * Math.sin((a + Math.PI / 2) / 2) + 4, '?', 'class="q"')}`); }
+      const a = (180 - f.known) * Math.PI / 180; return W(220, 110, `<line x1="10" y1="95" x2="210" y2="95" class="ray"/><line x1="110" y1="95" x2="${110 + 90 * Math.cos(a)}" y2="${95 - 90 * Math.sin(a)}" class="ray"/>${svgT(110 + 45 * Math.cos((a + Math.PI) / 2) - 8, 95 - 45 * Math.sin((a + Math.PI) / 2), `${f.known}°`, 'class="red"')}${svgT(110 + 38 * Math.cos(a / 2), 95 - 38 * Math.sin(a / 2) + 4, '?', 'class="q"')}`);
+    }
+    if (f.k === 'scale') {
+      const pan = (cx, [c, t, w]) => { const n = c + t; const items = []; for (let i = 0; i < n; i++) { const x = cx - 50 + i * 17; items.push(i < c ? `<circle cx="${x}" cy="20" r="7" fill="#FFD54F" stroke="#F9A825" stroke-width="1.5"/>` : `<path d="M${x},12 l8,14 h-16z" fill="#80CBC4" stroke="#26A69A" stroke-width="1.5" stroke-linejoin="round"/>`); } return `${items.join('')}<rect x="${cx + 18}" y="9" width="40" height="20" rx="6" fill="#FFE0B2" stroke="#FF8A65"/>${svgT(cx + 38, 24, `${w} g`, 'text-anchor="middle" class="wt"')}<rect x="${cx - 62}" y="30" width="124" height="5" rx="2" fill="#7E57C2"/><path d="M${cx - 8},35 l8,-0 l8,26 h-16z" fill="#B39DDB"/>`; };
+      return W(320, 66, pan(80, f.pans[0]) + pan(240, f.pans[1]));
+    }
+    return '';
+  }
+  // bidang koordinat (Grade 6): bintang + titik yang diketuk
+  function bkPlane(act, ctx, tapId) {
+    const R = act.R || 4; const u = 26; const o = R * u + 14; const sz = 2 * o;
+    const X = (x) => o + x * u, Y = (y) => o - y * u; let g = '';
+    for (let i = -R; i <= R; i++) g += `<line x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}" class="gl${i === 0 ? ' ax' : ''}"/><line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" class="gl${i === 0 ? ' ax' : ''}"/>`;
+    for (let i = -R; i <= R; i += 2) if (i) g += svgT(X(i), Y(0) + 14, String(i).replace('-', '−'), 'text-anchor="middle" class="tk"') + svgT(X(0) - 6, Y(i) + 4, String(i).replace('-', '−'), 'text-anchor="end" class="tk"');
+    const [sx, sy] = act.star; g += `<g transform="translate(${X(sx) - 10},${Y(sy) - 10}) scale(.83)">${SHAPES.star.replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`;
+    const v = ctx.vals[tapId]; if (v) { const [px, py] = v.split(',').map(Number); g += `<circle cx="${X(px)}" cy="${Y(py)}" r="7" fill="#E5533D"/>`; }
+    const r = bkRes(tapId, ctx); if (r !== undefined && r !== true) { const [ax, ay] = ctx.ans[tapId].split(',').map(Number); g += `<circle cx="${X(ax)}" cy="${Y(ay)}" r="9" fill="none" stroke="#1F6B45" stroke-width="3"/>`; }
+    let hits = ''; if (r === undefined) for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) hits += `<rect x="${X(x) - u / 2}" y="${Y(y) - u / 2}" width="${u}" height="${u}" fill="transparent" data-act="bkPt" data-b="${tapId}" data-v="${x},${y}"/>`;
+    return `<svg class="bk-plane" viewBox="0 0 ${sz} ${sz}" width="${sz}" style="max-width:100%">${g}${hits}</svg>`;
+  }
+  // kotak-kotak: sudoku, magic square, piramida, tabel rasio
+  function bkCells(act, ctx) {
+    const cell = (i) => { const v = act.g[i]; return v === null ? bkInBox('c' + i, ctx) : `<span class="bk-c">${esc(v)}</span>`; };
+    if (act.lay === 'pyr') { let i = 0; const rows = []; for (let r = 0; r < act.n; r++) { const row = []; for (let c = 0; c <= r; c++) row.push(cell(i++)); rows.push(`<div class="bk-pyr-row">${row.join('')}</div>`); } return `<div class="bk-pyr">${rows.join('')}</div>`; }
+    if (act.lay === 'table') { const nc = act.cols; return `<table class="bk-tab">${act.rows.map((lab, r) => `<tr><th>${esc(lab)}</th>${Array.from({ length: nc }, (_, c) => `<td>${cell(r * nc + c)}</td>`).join('')}</tr>`).join('')}</table>`; }
+    return `<div class="bk-grid ${act.lay}" style="grid-template-columns:repeat(${act.n},1fr)">${act.g.map((_, i) => `<div class="g">${cell(i)}</div>`).join('')}</div>`;
+  }
+  // terjemahan singkat petunjuk per jenis aktivitas
+  const BK_ID = {
+    'Multiply It!': 'Kalikan.', 'Divide & Conquer': 'Bagi. Kalau ada sisa, isi kotak sisa.', 'Add & Subtract': 'Jumlahkan atau kurangkan.', 'Equal Fractions': 'Isi kotak supaya pecahannya senilai.',
+    'Compare Fractions': 'Pilih >, < atau =.', 'Area & Perimeter': 'Cari luas dan keliling persegi panjang.', 'Tricky Shapes': 'Satu sudut persegi panjang dipotong. Cari luas dan kelilingnya.', 'Round It': 'Bulatkan bilangannya.',
+    'Pattern Power': 'Temukan aturannya, isi bilangan yang hilang.', 'Balance the Scales': 'Kedua timbangan seimbang. Berapa berat lingkaran dan segitiga?', 'Angle Hunt': 'Lancip (acute), siku-siku (right), atau tumpul (obtuse)?',
+    'Odd One Out': 'Tiga bilangan kelipatan bilangan yang sama. Pilih yang bukan.', 'Magic Square': 'Jumlah setiap baris, kolom, dan diagonal sama.', 'Number Pyramid': 'Setiap bata = jumlah dua bata di bawahnya.',
+    'Fraction Math': 'Jumlahkan atau kurangkan pecahan.', 'Convert It!': 'Ubah ke satuan yang lebih kecil.', 'Prime Time': 'Pilih semua bilangan prima.', 'Factor Finder': 'Pilih semua faktornya. (Kelas 6: FPB = GCF, KPK = LCM.)',
+    'Number Riddle': 'Baca petunjuknya. Bilangan berapakah aku?', 'Fraction of a Group': 'Cari pecahan dari bilangan itu (bagi, lalu kali).', 'Crack the Safe': 'Baca petunjuk untuk menemukan kodenya, lalu lanjutkan polanya.', 'Time Travel': 'Soal waktu. Tulis jam seperti 11:05.', 'Decimal Detective': 'Tulis sebagai desimal.',
+    'Number Builder': 'Tulis bilangannya.', 'Story Problem': 'Soal cerita.', 'Place Value': 'Berapa nilai angka itu?', 'Bigger or Smaller?': 'Pilih >, < atau =.', 'Missing Angles': 'Siku-siku = 90°, garis lurus = 180°.', 'Mini Sudoku': 'Angka 1–4 muncul sekali di setiap baris, kolom, dan kotak 2×2.',
+    'Order of Operations': 'Urutan: kurung → pangkat → × ÷ → + −.', 'Ratio Recipe': 'Lengkapi tabel perbandingan.', 'Solve for the Mystery Number': 'Cari nilai hurufnya.', 'Fraction Clues': 'Sederhanakan. Pecahan biasa > 1 ditulis campuran (contoh 1 1/2).',
+    'Coordinate Quest': 'Koordinat (x, y). Ketuk titik di grafik.', 'Simplest Ratios': 'Tulis perbandingan paling sederhana.', 'Expression Explorer': 'Hitung nilai bentuk aljabarnya.', 'Fraction · Decimal · Percent': 'Pecahan, desimal, dan persen.',
+    'Area Architects': 'Cari luas bangunnya.', 'Decimal Detectives': 'Hitung desimal dengan teliti.', 'Percent Power': 'Persen = per 100.', 'Equivalent Expressions': 'Isi supaya kedua bentuk setara.', 'Fraction Division': 'Pembagian pecahan: kali kebalikannya.',
+    'Data Detective': 'Median = nilai tengah, jangkauan (range) = terbesar − terkecil, mean = rata-rata.', 'Power Up!': 'Pangkat: 3⁴ = 3×3×3×3.', 'Rate Race': 'Berapa untuk satu?', 'Box Builder': 'Volume = p×l×t; luas permukaan = jumlah luas 6 sisi.',
+    'Shape Code': 'Setiap bentuk mewakili satu bilangan.', 'Integer Investigation': '|x| = nilai mutlak; lawan dari 4 adalah −4.',
+  };
+
+  const bkHint = (act) => (act.t === 'Factor Finder' ? (act.x === 'multi' ? 'Pilih semua faktornya.' : 'GCF = FPB (faktor persekutuan terbesar), LCM = KPK (kelipatan persekutuan terkecil).') : /^(Crack|Unlock|Open|Reboot)\b/.test(act.t) ? BK_ID['Crack the Safe'] : BK_ID[act.t] || '');
+  let bk = null; // lembar yang sedang dikerjakan
+  function bkStartPage(id, n) {
+    const b = bookById(id); if (!b) return; const p = b.pages.find((x) => x.n === Number(n)) || b.pages[0];
+    bk = { bookId: b.id, n: p.n, ai: 0, vals: {}, sel: null, res: {}, pts: [], start: Date.now(), phase: 'play' };
+    bkAutoSel(); go('bkpage');
+  }
+  const bkAct = () => { const b = bookById(bk.bookId); const p = b.pages.find((x) => x.n === bk.n); return { b, p, act: p.acts[bk.ai] }; };
+  const bkKey = (id) => `${bk.ai}:${id}`;
+  function bkCtx(act) {
+    const vals = {}, ans = {}, res = {}; let anyRes = false;
+    bkBlanks(act).forEach((x) => { vals[x.id] = bk.vals[bkKey(x.id)]; ans[x.id] = Array.isArray(x.ans) ? x.ans.join(', ') : x.ans; const r = bk.res[bkKey(x.id)]; if (r !== undefined) { res[x.id] = r; anyRes = true; } });
+    const b = bookById(bk.bookId);
+    return { vals, ans, res: anyRes ? res : null, sel: bk.sel, shapes: b.grade >= 6 ? SHAPES6 : SHAPES };
+  }
+  function bkAutoSel() { const { act } = bkAct(); const first = bkBlanks(act).find((x) => x.kind === 'in' && !bk.vals[bkKey(x.id)]); bk.sel = first ? first.id : null; }
+
+  VIEWS.bkpage = () => {
+    if (!bk) return VIEWS.main();
+    const k = kid(); const { b, p, act } = bkAct(); const T = bookTotal(b); const th = themeOf(b, p.n);
+    const got = bk.pts.reduce((a, v) => a + (v || 0), 0);
+    if (bk.phase === 'end') {
+      const sc = Math.round(got); const s = bkStars(sc, T); const nextP = b.pages.find((x) => x.n === p.n + 1);
+      return `${topbar(`${th.icon || '📘'} Halaman ${p.n}`, 'bkBack')}<div class="stack center">
+        <div class="card stack"><div class="result-big">${s === 3 ? '🏆' : s === 2 ? '🌟' : '👍'}</div><h2>Nilai ${sc} / ${T}</h2><div style="font-size:30px;color:#F2B544">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</div>
+        <p class="muted">${bk.record ? '🎉 Nilai terbaik baru!' : `Nilai terbaik: ${bookProg(k, b)[p.n]} / ${T}`} · +${bk.xpGot} XP</p></div>
+        ${p.acts.map((a, i) => `<div class="row small" style="justify-content:space-between;text-align:left"><span>${i + 1}. ${esc(a.t)}</span><b>${(Math.round((bk.pts[i] || 0) * 10) / 10).toString().replace('.', ',')} / ${a.p}</b></div>`).join('')}
+        ${nextP ? `<button class="btn" data-act="bkStart" data-n="${nextP.n}">Halaman ${nextP.n} →</button>` : ''}
+        <button class="btn secondary" data-act="bkStart" data-n="${p.n}">Ulangi halaman ini</button><button class="btn ghost" data-act="bkBack">Kembali ke buku</button></div>`;
+    }
+    const ctx = bkCtx(act); const checked = !!ctx.res; const blanks = bkBlanks(act); const hasIn = blanks.some((x) => x.kind === 'in');
+    let body = '';
+    if (act.x === 'cells') body = bkCells(act, ctx);
+    else if (act.x === 'multi') { const sel = ctx.vals.ms || []; const r = ctx.res ? ctx.res.ms : undefined; body = `<div class="chips bk-ms">${act.o.map((o) => { const on = sel.includes(o); const good = act.a.includes(o); const cls = r === undefined ? (on ? 'on' : '') : good ? 'ok' : on ? 'no' : ''; return `<button class="chip ${cls}" data-act="bkMs" data-v="${esc(o)}" ${r !== undefined ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>${r !== undefined && r !== true ? `<div class="small">Jawaban: <b>${esc(act.a.join(', '))}</b></div>` : ''}`; }
+    else {
+      const ptItem = act.x === 'coord' ? act.it.findIndex((it) => it.pt) : -1;
+      const rowish = act.it.length > 1 && act.it.every((it) => it.f && (it.f.k === 'vop' || it.f.k === 'div'));
+      body = (ptItem >= 0 ? bkPlane(act, ctx, ptItem + '.pt') : '') + (rowish ? '<div class="bk-row">' : '') + act.it.map((it, i) => {
+        if (it.pt) { const r = ctx.res ? ctx.res[i + '.pt'] : undefined; return `<div class="bk-item"><div class="bk-q">${bkMarkup(it.q, i, ctx)}</div><div class="small ${r === undefined ? 'muted' : ''}">${r === undefined ? (ctx.vals[i + '.pt'] ? `Titikmu: (${esc(ctx.vals[i + '.pt'].replace(',', ', ').replace(/-/g, '−'))})` : '👆 Ketuk titiknya di grafik.') : r === true ? '✅ Tepat!' : `❌ Titik yang benar (lingkaran hijau): (${esc(ctx.ans[i + '.pt'].replace(',', ', ').replace(/-/g, '−'))})`}</div></div>`; }
+        const chIds = []; let jj = 0; (it.q.match(/\[_\]|\[\?\]/g) || []).forEach((m) => { if (m === '[?]') chIds.push(`${i}.${jj}`); jj++; });
+        const chips = chIds.map((id) => (ctx.res ? '' : `<div class="chips bk-chips">${it.o.map((o) => `<button class="chip ${ctx.vals[id] === o ? 'on' : ''}" data-act="bkPick" data-b="${id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`)).join('');
+        const why = ctx.res && it.w ? `<div class="small muted">💡 ${esc(it.w)}</div>` : '';
+        return `<div class="bk-item">${bkFig(it.f, ctx)}<div class="bk-q">${bkMarkup(it.q, i, ctx)}</div>${chips}${why}</div>`;
+      }).join('') + (rowish ? '</div>' : '');
+    }
+    const almost = Object.entries(ctx.res || {}).some(([, r]) => r === 'almost');
+    const filled = blanks.every((x) => { const v = bk.vals[bkKey(x.id)]; return x.kind === 'ms' ? v && v.length : !!v; });
+    const pad = !checked && hasIn ? `<div class="bk-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].concat(bkKeys(act), ['0']).map((c) => `<button data-act="bkKey" data-v="${c === ' ' ? 'sp' : c}">${c === ' ' ? 'spasi' : c}</button>`).join('')}<button data-act="bkKey" data-v="del">⌫</button><button class="nx" data-act="bkKey" data-v="next">↵</button></div>` : '';
+    const ptsNow = bk.pts[bk.ai];
+    return `${topbar(`${th.icon || '📘'} Hlm ${p.n} · ${esc(th.name)}`, 'bkBack', `<span class="pill">⭐ ${(Math.round(got * 10) / 10).toString().replace('.', ',')}/${T}</span>`)}
+    <div class="stack bk-page ${pad ? 'with-pad' : ''}">
+      <div class="bk-dots">${p.acts.map((a, i) => `<span class="${i < bk.ai ? 'done' : i === bk.ai ? 'cur' : ''}">${i + 1}</span>`).join('')}</div>
+      <div class="card stack">
+        <div class="row between"><h3><span class="bk-num">${bk.ai + 1}</span> ${esc(act.t)}</h3><span class="pill bk-pts">${act.p} poin</span></div>
+        ${act.i ? `<div class="bk-ins">${esc(act.i).replace(/\n/g, '<br>')}</div>` : ''}${bkHint(act) ? `<div class="small muted">🇮🇩 ${esc(bkHint(act))}</div>` : ''}
+        ${body}
+      </div>
+      ${checked ? `<div class="feedback ${ptsNow >= act.p - 1e-9 ? 'ok' : ptsNow > 0 ? 'ok' : 'no'}"><div class="fb-head">${ptsNow >= act.p - 1e-9 ? pick(['🎉 Semua benar!', '👏 Hebat!', '✅ Sempurna!']) : ptsNow > 0 ? '👍 Sebagian benar' : '❌ Belum tepat'} · +${(Math.round(ptsNow * 10) / 10).toString().replace('.', ',')} poin</div>${almost ? '<div class="small">Nilainya sudah benar, tapi tulis dalam bentuk paling sederhana (atau pecahan campuran).</div>' : ''}<div class="small muted">Jawaban yang benar ditulis hijau di sebelah kotak merah.</div></div>
+        <button class="btn good" data-act="bkNext">${bk.ai === p.acts.length - 1 ? 'Lihat nilai 🏁' : 'Lanjut →'}</button>`
+      : `<button class="btn" data-act="bkCheck" ${filled ? '' : 'style="opacity:.7"'}>Cek jawaban ✓</button>`}
+      ${pad}
+    </div>`;
+  };
+  function bkType(c) {
+    const { act } = bkAct(); if (!bk.sel) bkAutoSel(); const id = bk.sel; if (!id) return;
+    const key = bkKey(id); let v = bk.vals[key] || '';
+    if (c === 'del') v = v.slice(0, -1);
+    else if (c === 'next') { const ins = bkBlanks(act).filter((x) => x.kind === 'in'); const i = ins.findIndex((x) => x.id === id); const nx = ins.slice(i + 1).concat(ins.slice(0, i)).find((x) => !bk.vals[bkKey(x.id)]); bk.sel = nx ? nx.id : null; render(); return; }
+    else if (v.length < 12) v += c === 'sp' ? ' ' : c;
+    bk.vals[key] = v; render();
+  }
+  function bkCheck() {
+    const { act } = bkAct(); const blanks = bkBlanks(act); let ok = 0;
+    blanks.forEach((x) => {
+      const v = bk.vals[bkKey(x.id)]; let r;
+      if (x.kind === 'ms') { const sel = v || []; const right = sel.filter((o) => x.ans.includes(o)).length; const wrong = sel.length - right; r = right === x.ans.length && !wrong ? true : Math.max(0, (right - wrong) / x.ans.length) || false; ok += r === true ? 1 : r || 0; bk.res[bkKey(x.id)] = r === true ? true : false; return; }
+      if (x.kind === 'pt' || x.kind === 'ch') r = bkNorm(v) === bkNorm(x.ans);
+      else r = bkEq(v, x.ans, x.strict);
+      bk.res[bkKey(x.id)] = r; if (r === true) ok++;
+    });
+    bk.pts[bk.ai] = blanks.length ? act.p * ok / blanks.length : 0;
+    beep(ok === blanks.length); bk.sel = null; render();
+    const fb = app.querySelector('.feedback'); if (fb) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function bkNext() {
+    const { b, p } = bkAct();
+    if (bk.ai < p.acts.length - 1) { bk.ai++; bkAutoSel(); render(); window.scrollTo(0, 0); return; }
+    const k = kid(); const T = bookTotal(b); const sc = Math.round(bk.pts.reduce((a, v) => a + (v || 0), 0));
+    k.books = k.books || {}; const pr = k.books[b.id] || (k.books[b.id] = {}); const best = pr[p.n];
+    bk.record = best === undefined || sc > best; if (bk.record) pr[p.n] = sc;
+    bk.xpGot = Math.round(Math.max(0, sc - (best || 0)) * 20 / T) + 2; k.xp += bk.xpGot;
+    k.log.unshift({ at: Date.now(), mode: 'buku', subj: 'buku', tid: `${b.id}:${p.n}`, title: `${b.title} K${b.grade} hlm ${p.n}`, score: sc, total: T, answered: p.acts.length, stars: bkStars(sc, T), secs: Math.round((Date.now() - bk.start) / 1000) });
+    k.log = k.log.slice(0, 300); bumpTasks(k, 'buku', (t) => !t.subj || t.subj === b.id);
+    touchStreak(k); checkBadges(k); touchKid(k); bk.phase = 'end'; render(); window.scrollTo(0, 0); if (bkStars(sc, T) === 3) confetti();
+  }
+  // kartu kecil di Beranda anak
+  function bookHomeCard(k) {
+    const b = kidBooks(k).mine[0]; if (!b) return '';
+    const st = bookStats(k, b);
+    return `<button class="list-item" data-act="bookOpen" data-id="${esc(b.id)}"><span class="ico" style="background:${b.color || '#E3D7FF'}">${b.icon || '📘'}</span><span class="meta"><h3>${esc(b.title)}</h3><span class="muted small">${st.done ? `${st.done}/${st.n} halaman · lanjut ke halaman ${st.next}` : `Buku latihan kelas ${b.grade} · mulai halaman 1`}</span></span>›</button>`;
+  }
+  // ringkasan untuk orang tua
+  function bookParentCard(k) {
+    const bs = allBooks().filter((b) => b.grade === k.grade || Object.keys(bookProg(k, b)).length); if (!bs.length) return '';
+    return `<div class="card stack"><h3>📘 Buku latihan</h3>${bs.map((b) => { const st = bookStats(k, b); const pr = bookProg(k, b); const last = Object.keys(pr).map(Number).sort((x, y) => y - x).slice(0, 5); return `<div class="small"><b>${esc(b.title)} · kelas ${b.grade}</b>: ${st.done}/${st.n} halaman${st.done ? ` · rata-rata ${st.avg}% · ⭐ ${st.stars}` : ''}${last.length ? `<div class="muted">Terakhir: ${last.map((n) => `hlm ${n} (${pr[n]}/${bookTotal(b)})`).join(', ')}</div>` : ''}</div>`; }).join('')}</div>`;
+  }
+  const BK_H = {
+    bookOpen(d) { go('book', { id: d.id }); },
+    bkOther() { view.bkOther = true; render(); },
+    bkStart(d) { bkStartPage(view.name === 'book' ? view.id : bk.bookId, d.n); },
+    bkBack() { const id = bk ? bk.bookId : view.id; if (bk && bk.phase === 'play' && Object.keys(bk.vals).length && !view.confirmBk) { view.confirmBk = true; toast('Ketuk ← sekali lagi untuk keluar (jawaban di halaman ini belum disimpan)'); return; } bk = null; go('book', { id }); },
+    bkSel(d) { bk.sel = d.b; render(); },
+    bkPick(d) { bk.vals[bkKey(d.b)] = d.v; render(); },
+    bkMs(d) { const key = bkKey('ms'); const s = bk.vals[key] || []; bk.vals[key] = s.includes(d.v) ? s.filter((x) => x !== d.v) : s.concat([d.v]); render(); },
+    bkPt(d) { bk.vals[bkKey(d.b)] = d.v; render(); },
+    bkKey(d) { bkType(d.v); },
+    bkCheck() { bkCheck(); },
+    bkNext() { bkNext(); },
   };
 
   // ---------- PERMAINAN v1.6 ----------
@@ -899,11 +1219,16 @@
   const MC_KINDS = ['kuis', 'siapa', 'emoji', 'beda', 'lebih', 'peri', 'pola', 'spell'];
   const rp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
   // ambil n soal yang belum pernah keluar; kalau habis, mulai putaran baru
+  // sisa soal putaran lama keluar dulu, lalu diisi soal lain yang tidak keluar di permainan terakhir
   function drawFresh(key, pool, n) {
-    const k = kid(); const m = S.gmem[k.id] || (S.gmem[k.id] = {}); const seen = new Set(m[key] || []);
-    let fresh = pool.filter((i) => !seen.has(i));
-    if (fresh.length < n) { pool.forEach((i) => seen.delete(i)); fresh = pool.slice(); }
-    const out = shuffle(fresh).slice(0, n); out.forEach((i) => seen.add(i)); m[key] = [...seen]; save();
+    const k = kid(); const m = S.gmem[k.id] || (S.gmem[k.id] = {}); const seen = new Set(m[key] || []); const last = new Set(m[key + '@last'] || []);
+    const fresh = pool.filter((i) => !seen.has(i)); let out;
+    if (fresh.length >= n) out = shuffle(fresh).slice(0, n);
+    else {
+      const old = pool.filter((i) => seen.has(i)); const notLast = shuffle(old.filter((i) => !last.has(i))); const wasLast = shuffle(old.filter((i) => last.has(i)));
+      out = shuffle(fresh).concat(notLast, wasLast).slice(0, n); seen.clear();
+    }
+    out.forEach((i) => seen.add(i)); m[key] = [...seen]; m[key + '@last'] = out; save();
     return out;
   }
   const allIdx = (arr) => arr.map((_, i) => i);
@@ -946,11 +1271,19 @@
     const ans = seq.pop();
     return { tag: '🧮 Apa berikutnya?', prompt: `<div class="pola">${seq.join(', ')}, <b>?</b></div>`, options: nearOpts(ans), answer: String(ans), fact: `Polanya ${rule}, jadi berikutnya ${ans}.` };
   }
+  // Tebak Gambar Kata: kelas 1–3 kata dasar; kelas 4–5 kata sedang + sulit; kelas 6 lebih banyak kata sulit. Kelas 4+ ada 4 pilihan.
+  function spellItems(k) {
+    if (k.grade < 4 || !G.SPELL2) return drawFresh('spell', allIdx(G.SPELL), 10).map((i) => { const [e, a, d] = G.SPELL[i]; return { tag: 'Pilih ejaan bahasa Inggris yang benar', prompt: `<div class="emoji-big">${e}</div>`, options: shuffle([a, ...d]), answer: a, fact: `${e} dalam bahasa Inggris ditulis "${a}".`, speak: a }; });
+    const lv = (L) => allIdx(G.SPELL2).filter((i) => G.SPELL2[i][4] === L);
+    const n3 = k.grade >= 6 ? 6 : 3;
+    const picks = shuffle(drawFresh('spell2', lv(2), 10 - n3).concat(drawFresh('spell3', lv(3), n3)));
+    return picks.map((i) => { const [e, a, d, arti, L] = G.SPELL2[i]; return { tag: `Pilih ejaan bahasa Inggris yang benar · ${L === 3 ? 'sulit' : 'sedang'}`, prompt: `<div class="emoji-big">${e}</div><div class="small muted">(${esc(arti)})</div>`, options: shuffle([a, ...d]), answer: a, fact: `${esc(arti)} dalam bahasa Inggris ditulis "${a}".`, speak: a }; });
+  }
   function mcItems(kind, k, cat) {
     if (kind === 'kuis') { const pool = allIdx(G.TRIVIA).filter((i) => okLv(k, G.TRIVIA[i][1]) && (!cat || G.TRIVIA[i][0] === cat)); return drawFresh('kuis' + (cat || ''), pool, 10).map((i) => { const [c, , q, a, d, f] = G.TRIVIA[i]; return { tag: G.CATS[c].join(' '), prompt: rt(q), options: shuffle([a, ...d]), answer: a, fact: f }; }); }
     if (kind === 'siapa') return drawFresh('siapa', allIdx(G.WHO), 8).map((i) => { const [, a, e, clues, d] = G.WHO[i]; return { tag: 'Siapakah aku?', clues, shown: 1, options: shuffle([a, ...d]), answer: a, fact: `${e} Jawabannya: ${a}.` }; });
     if (kind === 'emoji') return drawFresh('emoji', allIdx(G.EMOJI), 10).map((i) => { const [e, a, d] = G.EMOJI[i]; return { tag: 'Emoji ini maksudnya apa?', prompt: `<div class="emoji-big">${e}</div>`, options: shuffle([a, ...d]), answer: a, fact: `${e} = ${a}` }; });
-    if (kind === 'spell') return drawFresh('spell', allIdx(G.SPELL), 10).map((i) => { const [e, a, d] = G.SPELL[i]; return { tag: 'Pilih ejaan bahasa Inggris yang benar', prompt: `<div class="emoji-big">${e}</div>`, options: shuffle([a, ...d]), answer: a, fact: `${e} dalam bahasa Inggris ditulis "${a}".`, speak: a }; });
+    if (kind === 'spell') return spellItems(k);
     if (kind === 'beda') return drawFresh('beda', allIdx(G.ODD), 10).map((i) => { const [it, j, why] = G.ODD[i]; return { tag: 'Mana yang paling berbeda?', prompt: '', options: shuffle(it), answer: it[j], fact: why }; });
     if (kind === 'lebih') return drawFresh('lebih', allIdx(G.MORE), 10).map((i) => { const [q, a, b, j, f] = G.MORE[i]; return { tag: '⚖️ Bandingkan', prompt: rt(q), options: [a, b, 'Sama saja'], answer: j === -1 ? 'Sama saja' : [a, b][j], fact: f }; });
     if (kind === 'peri') return drawFresh('peri', allIdx(G.PERIBAHASA), 10).map((i) => { const [p, a, d, m] = G.PERIBAHASA[i]; const blank = p.includes('...'); return { tag: blank ? '📜 Lengkapi peribahasa' : '📜 Arti ungkapan', prompt: blank ? rt(p) : `Arti ungkapan “${rt(p)}” adalah ...`, options: shuffle([a, ...d]), answer: a, fact: `${blank ? p.replace('...', a) + ' — ' : ''}${m}` }; });
@@ -1347,7 +1680,7 @@
       const doneN = tasksFor(k.id).length - ts.length;
       const reds = S.remote.redemptions.filter((r) => r.kidId === k.id && r.status === 'menunggu');
       const rows = [examRow(k),
-        ...ts.slice(0, 2).map((t) => `<div class="next-row"><span class="ico-sm" style="background:#DCE7FF">${t.type === 'latihan' ? '✏️' : t.type === 'kartu' ? '📇' : t.type === 'simulasi' ? '⏱️' : '📝'}</span><div class="grow"><b>${esc(t.title)}</b><div class="small muted">${[t.by ? 'dari ' + esc(t.by) : '', t.target > 1 ? taskDone(k, t) + '/' + t.target : '', t.note ? esc(t.note) : ''].filter(Boolean).join(' · ') || 'tugas aktif'}</div></div>${t.due ? `<span class="hpill ${daysTo(t.due) < 0 ? 'late' : ''}">${hLabel(t.due)}</span>` : ''}</div>`),
+        ...ts.slice(0, 2).map((t) => `<div class="next-row"><span class="ico-sm" style="background:#DCE7FF">${t.type === 'latihan' ? '✏️' : t.type === 'kartu' ? '📇' : t.type === 'simulasi' ? '⏱️' : t.type === 'buku' ? '📘' : '📝'}</span><div class="grow"><b>${esc(t.title)}</b><div class="small muted">${[t.by ? 'dari ' + esc(t.by) : '', t.target > 1 ? taskDone(k, t) + '/' + t.target : '', t.note ? esc(t.note) : ''].filter(Boolean).join(' · ') || 'tugas aktif'}</div></div>${t.due ? `<span class="hpill ${daysTo(t.due) < 0 ? 'late' : ''}">${hLabel(t.due)}</span>` : ''}</div>`),
         ...reds.map((r) => `<div class="next-row"><span class="ico-sm" style="background:#FFE7EF">🎁</span><div class="grow"><b>Minta ${esc(r.rewardName)}</b><div class="small muted">${r.cost} XP · ${ago(r.at)}</div></div><button class="pill" data-act="approveRed" data-id="${r.id}">✅</button><button class="pill" data-act="rejectRed" data-id="${r.id}">↩️</button></div>`)].filter(Boolean);
       return `<div class="kid-card">
         <div class="row"><span class="avatar lg" style="width:60px;height:60px;font-size:34px">${k.avatar}</span><div class="grow"><h2>${esc(k.name)}</h2><div class="small muted" style="font-weight:700">Kelas ${k.grade}${kidPack(k) ? ' · ' + esc(kidPack(k).title) : ''}</div>${connected() ? `<div class="small muted">☁️ Sinkron ${ago(k.stateAt)}</div>` : ''}</div><button class="pill" data-act="pdetail" data-id="${k.id}" style="background:#ECE8FF">Detail →</button></div>
@@ -1373,6 +1706,7 @@
       <div class="card stack"><h3>Per kelas ${k.grade}</h3>${C.SUBJECTS.map((s) => { const v = Math.round(subjProgress(k, s.id, k.grade) * 100); return `<div><div class="row between small"><span>${s.icon} ${s.name}</span><b>${v}%</b></div><div class="bar"><i style="width:${v}%;background:${s.color};filter:saturate(1.6)"></i></div></div>`; }).join('')}</div>
       ${(() => { const ts = tasksFor(k.id); if (!ts.length) return ''; return `<div class="card stack"><div class="row between"><h3>📝 Tugas</h3><button class="pill" data-act="ptab" data-v="tugas">Kelola</button></div>${ts.slice(0, 5).map((t) => `<div class="small">${taskDone(k, t) >= t.target ? '✅' : '⬜'} ${esc(t.title)} <span class="muted">${taskDone(k, t)}/${t.target}${t.due ? ' · ' + dueLabel(t.due) : ''}</span></div>`).join('')}</div>`; })()}
       <div class="card stack"><h3>⚠️ Perlu latihan lagi</h3>${weak.length ? weak.slice(0, 6).map((x) => `<div class="small">• ${x.icon} ${esc(x.title)} — ${x.acc}% benar</div>`).join('') : '<div class="small muted">Belum ada topik yang lemah. 👍</div>'}</div>
+      ${bookParentCard(k)}
       <div class="card stack"><h3>Aktivitas terakhir</h3>${k.log.length ? k.log.slice(0, 8).map((l) => `<div class="small">• ${new Date(l.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} — ${subjLabel(l)} ${esc(l.title)}: ${l.score}/${l.total}${l.mode === 'ujian' ? ' (simulasi)' : ' ' + '★'.repeat(l.stars)}</div>`).join('') : '<div class="small muted">Belum ada latihan.</div>'}</div>
       <a class="btn secondary" href="${waLink(k)}" target="_blank" rel="noopener" style="text-decoration:none">📤 Kirim ringkasan ke WhatsApp</a>`;
   }
@@ -1449,18 +1783,21 @@
     if (!view.kidId || !S.kids.find((k) => k.id === view.kidId)) view.kidId = S.kids[0].id;
     const k = S.kids.find((x) => x.id === view.kidId); const pack = kidPack(k);
     const tf = view.tf || (view.tf = { type: pack ? 'latihan' : 'bebas', subj: pack ? pack.subjects[0].id : '', babId: '', target: 1, due: '', note: '', title: '', editId: null });
-    if (pack && tf.subj && tf.subj !== 'all' && !findPackSubj(pack, tf.subj)) { tf.subj = pack.subjects[0].id; tf.babId = ''; }
+    const kb = allBooks().filter((b) => b.grade === k.grade).concat(allBooks().filter((b) => b.grade !== k.grade));
+    if (tf.type === 'buku') { if (!bookById(tf.subj)) tf.subj = kb.length ? kb[0].id : ''; }
+    else if (pack && tf.subj && tf.subj !== 'all' && !findPackSubj(pack, tf.subj)) { tf.subj = pack.subjects[0].id; tf.babId = ''; }
     const s = pack && tf.subj && tf.subj !== 'all' ? findPackSubj(pack, tf.subj) : null;
     if (s && !s.babs.some((b) => b.id === tf.babId)) tf.babId = s.babs[0].id;
-    const types = [['latihan', '✏️ Latihan bab'], ['kartu', '📇 Baca kartu materi'], ['simulasi', '⏱️ Simulasi'], ['bebas', '📝 Tugas bebas']].filter(([v]) => pack || v === 'bebas');
+    const types = [['latihan', '✏️ Latihan bab'], ['kartu', '📇 Baca kartu materi'], ['simulasi', '⏱️ Simulasi'], ['buku', '📘 Halaman buku latihan'], ['bebas', '📝 Tugas bebas']].filter(([v]) => (v === 'buku' ? kb.length : pack || v === 'bebas'));
     const ts = tasksFor(k.id).slice().sort((a, b) => (taskDone(k, a) >= a.target) - (taskDone(k, b) >= b.target) || b.createdAt - a.createdAt);
     return `<div class="chips">${S.kids.map((x) => `<button class="chip ${x.id === k.id ? 'on' : ''}" data-act="pkid" data-v="${x.id}">${x.avatar} ${esc(x.name)}</button>`).join('')}</div>
       <div class="card stack"><h3>${tf.editId ? '✏️ Ubah tugas' : `Beri tugas untuk ${esc(k.name)}`}</h3>
         <div class="field"><label>Jenis</label><select data-tf="type">${types.map(([v, n]) => `<option value="${v}" ${tf.type === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        ${tf.type !== 'bebas' && pack ? `<div class="field"><label>Mapel</label><select data-tf="subj">${tf.type === 'simulasi' ? `<option value="all" ${tf.subj === 'all' ? 'selected' : ''}>🎯 Campuran semua mapel</option>` : ''}${pack.subjects.map((x) => `<option value="${x.id}" ${tf.subj === x.id ? 'selected' : ''}>${x.icon} ${esc(x.name)}</option>`).join('')}</select></div>` : ''}
+        ${tf.type === 'buku' ? `<div class="field"><label>Buku</label><select data-tf="subj">${kb.map((b) => `<option value="${esc(b.id)}" ${tf.subj === b.id ? 'selected' : ''}>${b.icon || '📘'} ${esc(b.title)} · kelas ${b.grade}</option>`).join('')}</select></div>` : ''}
+        ${tf.type !== 'bebas' && tf.type !== 'buku' && pack ? `<div class="field"><label>Mapel</label><select data-tf="subj">${tf.type === 'simulasi' ? `<option value="all" ${tf.subj === 'all' ? 'selected' : ''}>🎯 Campuran semua mapel</option>` : ''}${pack.subjects.map((x) => `<option value="${x.id}" ${tf.subj === x.id ? 'selected' : ''}>${x.icon} ${esc(x.name)}</option>`).join('')}</select></div>` : ''}
         ${(tf.type === 'latihan' || tf.type === 'kartu') && s ? `<div class="field"><label>Bab</label><select data-tf="babId">${s.babs.map((b) => `<option value="${b.id}" ${tf.babId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></div>` : ''}
         ${tf.type === 'bebas' ? `<div class="field"><label>Tugas</label><input data-tf="title" value="${esc(tf.title)}" placeholder="mis. Hafalkan Asmaul Husna 1–10" maxlength="80"></div>` : ''}
-        <div class="row" style="gap:8px">${tf.type === 'kartu' || tf.type === 'bebas' ? '' : `<div class="field grow"><label>Berapa kali</label><select data-tf="target">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${Number(tf.target) === n ? 'selected' : ''}>${n}x</option>`).join('')}</select></div>`}<div class="field grow"><label>Tenggat</label><input type="date" data-tf="due" value="${esc(tf.due)}"></div></div>
+        <div class="row" style="gap:8px">${tf.type === 'kartu' || tf.type === 'bebas' ? '' : `<div class="field grow"><label>${tf.type === 'buku' ? 'Berapa halaman' : 'Berapa kali'}</label><select data-tf="target">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${Number(tf.target) === n ? 'selected' : ''}>${n}x</option>`).join('')}</select></div>`}<div class="field grow"><label>Tenggat</label><input type="date" data-tf="due" value="${esc(tf.due)}"></div></div>
         <div class="field"><label>Catatan (opsional)</label><input data-tf="note" value="${esc(tf.note)}" placeholder="mis. Sebelum main HP ya" maxlength="80"></div>
         <button class="btn" data-act="saveTask">${tf.editId ? 'Simpan perubahan' : 'Kirim tugas'}</button>
         ${tf.editId ? '<button class="btn ghost" data-act="cancelTask">Batal ubah</button>' : ''}</div>
@@ -1630,6 +1967,7 @@
       disconnect() { if (!view.confirmDisc) { view.confirmDisc = true; return render(); } disconnect(); toast('Sinkron diputuskan'); go('parent', { tab: 'settings' }); },
       doTask() {
         const k = kid(); const t = S.remote.tasks.find((x) => x.id === d.id); if (!k || !t) return; const pack = kidPack(k);
+        if (t.type === 'buku') { const b = bookById(t.subj); if (!b) return toast('Buku untuk tugas ini tidak ditemukan'); bkStartPage(b.id, bookStats(k, b).next); return; }
         if (t.type === 'bebas') { k.taskDone[t.id] = t.target; touchKid(k); toast('✅ Tugas selesai!'); confetti(); render(); return; }
         if (!pack || (t.subj !== 'all' && !findPackSubj(pack, t.subj))) return toast('Paket untuk tugas ini tidak ditemukan');
         if (t.type === 'latihan') { session = makePackSession(t.subj, t.babId); go('quiz'); }
@@ -1690,7 +2028,7 @@
       },
       makeHash() { const v = document.getElementById('newInvite').value.trim(); if (v.length < 4) return toast('Minimal 4 karakter'); document.getElementById('hashOut').innerHTML = `<div class="code">INVITE_HASH: '${inviteHash(v)}',</div><p class="small muted">Kode baru: <b>${esc(v.toUpperCase())}</b>. Bagikan hanya ke keluarga.</p>`; }
     };
-    if (H[a]) H[a]();
+    if (H[a]) H[a](); else if (BK_H[a]) BK_H[a](d);
   });
   function keepDraft() { if (!view.draft) return; const n = document.getElementById('kname'); if (n) view.draft.name = n.value; const p = document.getElementById('kpack'); if (p) view.draft.packId = p.value; }
   function backFromSession() {
@@ -1707,7 +2045,9 @@
     if (t.dataset.tf) { readTaskForm(); if (t.tagName === 'SELECT') render(); return; }
     if (t.id === 'importPack') {
       const f = t.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => { try { const p = JSON.parse(r.result); if (!validPack(p)) throw new Error('x'); const old = S.packs.find((x) => x.id === p.id); const nb = (p.subjects || []).reduce((a, x) => a + x.babs.length, 0);
+      r.onload = () => { try { const p = JSON.parse(r.result);
+          if (validBook(p)) { S.books = S.books.filter((x) => x.id !== p.id).concat([p]); pushPack('book:' + p.id); save(); syncSoon(300); toast(`Diimpor: buku ${p.title} kelas ${p.grade}, ${p.pages.length} halaman${connected() ? ' · dikirim ke HP anak' : ''}`); render(); return; }
+          if (!validPack(p)) throw new Error('x'); const old = S.packs.find((x) => x.id === p.id); const nb = (p.subjects || []).reduce((a, x) => a + x.babs.length, 0);
           S.packs = S.packs.filter((x) => x.id !== p.id).concat([old && !p.replace ? mergePack(old, p) : p]); pushPack(p.id); save(); syncSoon(300); toast(`Diimpor: ${p.subjects.length} mapel, ${nb} bab → ${p.title}${connected() ? ' · dikirim ke HP anak' : ''}`); render(); } catch (e) { toast('File paket tidak valid'); } };
       r.readAsText(f); return;
     }
