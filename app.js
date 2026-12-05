@@ -1,11 +1,11 @@
-/* PintarKu v1.8 — aplikasi belajar kelas 1–6 + Persiapan TKA, Asah Otak, paket sekolah
+/* PintarKu v1.9 — aplikasi belajar kelas 1–6 + Persiapan TKA, Asah Otak, paket sekolah, hadiah berkategori
    Created by CreanovativeCo. Data tersimpan di perangkat (offline). */
 (function () {
   'use strict';
   const C = window.PK_CONTENT;
   const CFG = window.PK_CONFIG || {};
   const BUILTIN_PACKS = window.PK_PACKS || [];
-  const VERSION = '1.8';
+  const VERSION = '1.9';
   const KEY = 'pintarku.v1';
   const AVATARS = ['🦊', '🐼', '🐯', '🐰', '🦄', '🐸', '🐧', '🦁', '🐨', '🐙', '🦋', '🐬'];
   const CALLS = ['Mommy & Daddy', 'Mommy', 'Daddy', 'Mama', 'Ayah', 'Umi', 'Abi'];
@@ -58,6 +58,7 @@
     d.gmem = d.gmem || {}; // soal game yang sudah keluar (per anak, di HP ini)
     d.books = d.books || []; // buku latihan hasil impor
     d.qmem = d.qmem || {}; // catatan soal per anak (hanya di HP ini): { kidId: { soal: {n, w, r}, '@round': { bucket: n } } }
+    d.wbank = d.wbank || {}; // v1.9: soal yang salah per topik (untuk "Ulangi yang salah")
     d.lmem = d.lmem || {}; // v1.8: soal TKA/Asah Otak yang sudah keluar (per anak, di HP ini)
     d.cfg = Object.assign({ exams: [], hidden: {}, aoMonthly: true, at: 0 }, d.cfg || {}); // v1.8: jadwal tes & topik disembunyikan (sinkron keluarga)
     return d;
@@ -501,61 +502,37 @@
   // --- BERANDA
   VIEWS.home = () => {
     const k = kid(); if (!k) { view = { name: 'who' }; return VIEWS.who(); }
-    const pack = kidPack(k); const lv = level(k.xp), into = k.xp % 100; const doneToday = k.lastDay === today();
-    let banner = '';
-    if (pack) {
-      const dd = daysTo(pack.start); const de = daysTo(pack.end);
-      const msg = dd === null ? 'Tanggal ujian belum diatur' : dd > 1 ? `Mulai ${fmtDate(pack.start)} · ${dd} hari lagi` : dd === 1 ? 'Mulai BESOK — semangat!' : (de !== null && de >= 0) ? 'Sedang berlangsung — semangat! 💪' : 'Sudah selesai — hebat!';
-      banner = `<div class="hero" style="display:flex;gap:12px;align-items:center"><div style="font-size:42px">📅</div><div class="grow"><div class="small" style="font-weight:800;color:#6B4A8C">${esc(pack.title.toUpperCase())}</div><div style="font-size:18px;font-weight:900;line-height:1.25">${esc(msg)}</div><div class="small muted">Pertama: ${pack.subjects.slice(0, 3).map((s) => esc(s.name)).join(' → ')} …</div></div><button class="pill" data-act="tab" data-v="ujian" style="background:var(--ink);color:#fff">Latih</button></div>`;
-    }
-    return `${topbar(`Halo, ${esc(k.name)}! 👋`, '', `<button class="avatar" data-act="who" aria-label="Ganti anak">${k.avatar}</button>`)}
+    return `<div class="home-head"><div class="grow"><h1>Halo, ${esc(k.name)}! 👋</h1><div class="small muted" style="font-weight:700">${fmtDate(today())}</div></div>${avatarBtn(k)}</div>
     <div class="stack">
-      ${connected() ? '' : `<button class="list-item" data-act="syncSetup" style="background:#EEF2FF"><span class="ico" style="background:#fff">🔗</span><span class="meta"><h3>Sambungkan ke keluarga</h3><span class="small muted">Tempel kode keluarga dari HP Mommy supaya tugas & progres tersambung</span></span>›</button>`}
-      ${banner}
-      ${tkaHomeCard(k)}
-      ${nextExamRow(k) ? `<div class="card">${nextExamRow(k)}</div>` : ''}
-      ${aoHomeCard(k)}
-      ${kidTasksCard(k)}
-      <div class="row" style="gap:8px">
-        <div class="statbox"><b>🔥 ${k.streak}</b><span>hari beruntun</span></div>
-        <div class="statbox"><b>⭐ ${k.xp}</b><span>XP · Level ${lv}</span><div class="xpbar"><i style="width:${into}%"></i></div></div>
-        <div class="statbox"><b>${(k.ao || [])[0] ? '🧠 ' + k.ao[0].tot : '🏅 ' + k.badges.length}</b><span>${(k.ao || [])[0] ? 'poin asah otak' : 'lencana'}</span></div>
+      <div class="card stack sum-card">
+        <div class="kicker">RINGKASAN MINGGU INI</div>
+        <div class="sum-txt">${esc(weekSummary(k))}</div>
+        <div class="tiles3"><div class="t3" style="background:#FDE8EF"><b>🔥 ${k.streak}</b><span>hari beruntun</span></div><div class="t3" style="background:#FFF1E2"><b>⭐ ${k.xp}</b><span>XP · Level ${level(k.xp)}</span></div><button class="t3" data-act="tab" data-v="main" style="background:#E2F4EA"><b>🏅 ${k.badges.length}</b><span>lencana</span></button></div>
+        ${rewardNudge(k)}
       </div>
-      ${bookHomeCard(k)}
-      <div class="card small" style="font-weight:700">${doneToday ? `🎉 Kamu sudah belajar hari ini. ${esc(caller())} bangga!` : '🌤️ Yuk, belajar 10 menit hari ini. Pilih satu mapel di bawah!'}</div>
-      ${pack ? `<div class="row between"><h2>Mapel ujian</h2><span class="muted small">urut sesuai jadwal</span></div>
-      <div class="grid4">${pack.subjects.map((s) => `<button class="mini" style="background:${s.color}" data-act="packSubj" data-s="${s.id}"><span class="ico">${s.icon}</span><span class="nm">${esc(s.name)}</span><span class="pc">${subjReady(k, s)}%</span></button>`).join('')}</div>` : ''}
-      <div class="row between"><h2>Pelajaran kelas ${k.grade}</h2><button class="pill" data-act="secPel">Lihat semua</button></div>
-      <div class="grid2">${C.SUBJECTS.map((s) => `
-        <button class="tile" style="background:${s.color}" data-act="subject" data-id="${s.id}" data-g="${k.grade}">
-          <span class="ico">${s.icon}</span><span class="name">${s.name}</span><span class="small">Kelas ${k.grade} · ${topicsOf(s.id, k.grade).length} topik</span>
-          <span class="prog"><i style="width:${Math.round(subjProgress(k, s.id, k.grade) * 100)}%"></i></span>
-        </button>`).join('')}</div>
+      ${connected() ? '' : `<button class="list-item" data-act="syncSetup" style="background:#EEF2FF"><span class="ico" style="background:#fff">🔗</span><span class="meta"><h3>Sambungkan ke keluarga</h3><span class="small muted">Tempel kode keluarga dari HP Mommy supaya tugas & progres tersambung</span></span>›</button>`}
+      <h2 class="sec">📌 Hari ini</h2>
+      ${todayCard(k)}
+      ${continueCard(k)}
+      <h2 class="sec">🧭 Mau belajar apa?</h2>
+      ${goGrid(k)}
       ${footer()}
     </div>${tabbar('home')}`;
   };
 
   // --- MATERI
   VIEWS.materi = () => {
-    const k = kid(); const pack = kidPack(k); const g = view.grade || k.grade;
-    const secs = [].concat(tkaFor(k) ? [['tka', '🎯 TKA']] : [], [['asah', '🧠 Asah Otak'], ['pel', '📘 Pelajaran']], pack ? [['paket', '📦 Paket']] : []);
-    const sec = secs.some((x) => x[0] === view.sec) ? view.sec : secs[0][0];
-    let body = '';
-    if (sec === 'tka') body = `<h2>🎯 ${tkaName(k)} · kelas ${k.grade}</h2><p class="muted small" style="margin:0">Sesuai kisi-kisi TKA SD dari Pusmendik. Ada soal pilihan ganda biasa, pilihan ganda kompleks, dan benar/salah.</p>${tkaSection(k)}`;
-    else if (sec === 'asah') body = `<h2>🧠 Asah Otak</h2><p class="muted small" style="margin:0">Latihan gaya TPA dan tes IQ untuk melatih logika. Soalnya selalu baru.</p>${aoSection(k)}`;
-    else if (sec === 'paket') body = `<h2>📦 ${esc(pack.title)}</h2><p class="muted small" style="margin:0">Sesuai kisi-kisi sekolah. Baca kartu materi, lalu latihan per bab.</p>
-      <div class="stack">${pack.subjects.map((s) => `<button class="list-item" data-act="packSubj" data-s="${s.id}"><span class="ico" style="background:${s.color}">${s.icon}</span><span class="meta"><h3>${esc(s.name)}</h3><span class="muted small">${s.babs.length} bab · ${s.babs.reduce((a, b) => a + babCount(b), 0)} soal · siap ${subjReady(k, s)}%</span></span>${isReviewed(pack, s) ? '›' : '<span class="chk">menunggu dicek</span>'}</button>`).join('')}</div>`;
-    else body = `<h2>📘 Latihan per kelas</h2>
-      <div class="chips">${[1, 2, 3, 4, 5, 6].map((x) => `<button class="chip ${x === g ? 'on' : ''}" data-act="browseGrade" data-v="${x}">Kelas ${x}</button>`).join('')}</div>
-      <div class="grid2">${C.SUBJECTS.map((s) => `
-        <button class="tile" style="background:${s.color}" data-act="subject" data-id="${s.id}" data-g="${g}">
-          <span class="ico">${s.icon}</span><span class="name">${s.name}</span><span class="small">${topicsOf(s.id, g).length} topik</span>
-          <span class="prog"><i style="width:${Math.round(subjProgress(k, s.id, g) * 100)}%"></i></span>
-        </button>`).join('')}</div>`;
-    return `${topbar('📚 Materi', '', `<button class="avatar" data-act="who" aria-label="Ganti anak">${k.avatar}</button>`)}
+    const k = kid(); const pack = kidPack(k); const g = view.grade || k.grade; const sj = subj(view.sj) ? view.sj : C.SUBJECTS[0].id; const s = subj(sj); const ts = topicsOf(sj, g);
+    return `${topbar('📚 Materi', '', avatarBtn(k))}
     <div class="stack">
-      <div class="chips">${secs.map(([v, n]) => `<button class="chip ${sec === v ? 'on' : ''}" data-act="sec" data-v="${v}">${n}</button>`).join('')}</div>
-      ${body}
+      <p class="tab-desc">Pelajaran sekolah per kelas: baca materinya, lalu latihan soal.</p>
+      <div class="chips">${[1, 2, 3, 4, 5, 6].map((x) => `<button class="chip ${x === g ? 'on' : ''}" data-act="browseGrade" data-v="${x}">Kelas ${x}</button>`).join('')}</div>
+      <div class="grid2">${C.SUBJECTS.map((x) => `<button class="sj-tile ${x.id === sj ? 'on' : ''}" style="background:${x.color}" data-act="pickSj" data-v="${x.id}"><span style="font-size:24px">${x.icon}</span><b>${x.name}</b><span class="small">${topicsOf(x.id, g).length} topik · ${Math.round(subjProgress(k, x.id, g) * 100)}%</span><span class="prog"><i style="width:${Math.round(subjProgress(k, x.id, g) * 100)}%"></i></span></button>`).join('')}</div>
+      <div class="row between"><h2 style="margin:0">${s.icon} ${s.name} kelas ${g}</h2><span class="small muted">materi + latihan</span></div>
+      <div class="card" style="padding:4px 16px">${ts.map((t) => `<button class="tr" data-act="openTopik" data-src="c" data-s="${sj}" data-g="${g}" data-t="${t.id}"><span class="grow"><b>${t.icon} ${esc(t.title)}</b><span class="small muted" style="display:block;font-weight:600">${t.learn.length} kartu · latihan 10 soal${(k.progress[t.id] || {}).uji >= 80 ? ' · 🏅' : ''}</span></span>${statusPill(k, t.id)}<span aria-hidden="true">›</span></button>`).join('')}</div>
+      ${pack || allBooks().length ? '<h2 class="sec">📘 Dari sekolah & buku</h2>' : ''}
+      ${pack ? `<div class="stack">${pack.subjects.map((x) => `<button class="list-item" data-act="packSubj" data-s="${x.id}"><span class="ico" style="background:${x.color}">${x.icon}</span><span class="meta"><h3>${esc(x.name)}</h3><span class="muted small">${esc(pack.title)} · ${x.babs.length} bab · siap ${subjReady(k, x)}%</span></span>${isReviewed(pack, x) ? '›' : '<span class="chk">menunggu dicek</span>'}</button>`).join('')}</div>` : ''}
+      ${booksSection(k).replace('<h2 style="margin:6px 0 0">📘 Buku Latihan</h2>', '')}
       ${footer()}
     </div>${tabbar('materi')}`;
   };
@@ -589,6 +566,7 @@
 
   // --- kartu materi (paket & topik)
   function learnSource() {
+    if (view.kind === 'topik') { const D = topicDesc(view.ret); return { title: D.title, icon: D.icon, color: D.color, cards: D.cards, lang: D.lang || 'id', back: 'learnRet', startAct: 'learnRetGo' }; }
     if (view.kind === 'tka') { const t = tkaTopic(view.t); return { title: t.title, icon: t.icon, color: '#FFF1E2', cards: t.cards, lang: 'id', back: 'tabTka', startAct: 'tkaGoFromLearn' }; }
     if (view.kind === 'ao') { const a = aoSub(view.t); return { title: a.name, icon: a.icon, color: a.color, cards: a.cards, lang: 'id', back: 'tabAsah', startAct: 'aoGoFromLearn' }; }
     if (view.kind === 'pack') { const pack = kidPack(kid()); const s = findPackSubj(pack, view.s); const b = findBab(pack, view.s, view.b); return { title: b.title, icon: b.icon, color: s.color, cards: b.cards, lang: s.id.startsWith('eng') ? 'en' : 'id', back: 'backPackSubj', startAct: 'packQuizFromLearn' }; }
@@ -748,7 +726,7 @@
   function answer(j) {
     const ss = session; if (ss.picked !== null) return; const q = ss.qs[ss.i];
     ss.picked = j; const ok = q.options[j] === q.answer; markQ(q, ok);
-    if (ok) { ss.score++; ss.xp += 10; if (ss.aoTest && q.sub) ss.subScore[q.sub] = (ss.subScore[q.sub] || 0) + 1; beep(true); } else { ss.mistakes.push({ q, picked: q.options[j] }); recMiss(q, q.options[j]); beep(false); }
+    if (ok) { ss.score++; ss.xp += 10; if (ss.aoTest && q.sub) ss.subScore[q.sub] = (ss.subScore[q.sub] || 0) + 1; wbDel(ss, q); beep(true); } else { ss.mistakes.push({ q, picked: q.options[j] }); recMiss(q, q.options[j]); wbAdd(ss, q); beep(false); }
     render();
     const fb = app.querySelector('.feedback'); if (fb) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -772,7 +750,10 @@
     clearInterval(examTimer); examTimer = null;
     const ss = session; const k = kid(); const answered = ss.i + (ss.picked !== null ? 1 : 0); const total = ss.qs.length;
     const pct = Math.round(ss.score / total * 100); const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
-    if (ss.mode === 'latihan') {
+    if (ss.uji || ss.ulang) {
+      const p = k.progress[ss.key] || (k.progress[ss.key] = { best: 0, attempts: 0, correct: 0, total: 0, subj: ss.subj, title: ss.title.replace(/^.*? · /, '') });
+      if (ss.uji) { ss.ujiOld = p.uji || 0; p.uji = Math.max(p.uji || 0, pct); p.ujiAt = Date.now(); ss.xp += pct >= 80 ? 30 : 10; }
+    } else if (ss.mode === 'latihan') {
       const p = k.progress[ss.key] || (k.progress[ss.key] = { best: 0, attempts: 0, correct: 0, total: 0 });
       ss.newBest = stars > p.best; p.best = Math.max(p.best, stars); p.bestPct = Math.max(p.bestPct || 0, pct); p.attempts++; p.correct += ss.score; p.total += total; p.lastAt = Date.now(); p.subj = ss.subj; if (ss.g) p.grade = ss.g; if (ss.packId) p.packId = ss.packId; p.title = ss.title; if (ss.subj === 'tka' || ss.subj === 'asah') p.icon = ss.icon;
       if (stars === 3) ss.xp += 20;
@@ -784,7 +765,7 @@
     bumpTasks(k, 'asah', (t) => ss.key === 'ao:' + t.subj || (t.subj === 'test' && ss.aoTest) || (t.subj === 'daily' && ss.daily));
     if (ss.mode === 'latihan' && ss.packId) bumpTasks(k, 'latihan', (t) => t.babId === ss.key);
     if (ss.mode === 'ujian') bumpTasks(k, 'simulasi', (t) => t.subj === ss.subj);
-    k.log.unshift({ at: Date.now(), mode: ss.mode, subj: ss.subj, packId: ss.packId, g: ss.g, tid: ss.key, title: ss.title, score: ss.score, total, answered, stars, secs: Math.round((Date.now() - ss.start) / 1000) });
+    k.log.unshift({ at: Date.now(), mode: ss.uji ? 'uji' : ss.ulang ? 'ulang' : ss.mode, subj: ss.subj, packId: ss.packId, g: ss.g, tid: ss.key, title: ss.title, score: ss.score, total, answered, stars, secs: Math.round((Date.now() - ss.start) / 1000) });
     k.log = k.log.slice(0, 300);
     ss.newBadges = checkBadges(k); ss.stars = stars; ss.pct = pct; touchKid(k);
     go('result');
@@ -799,6 +780,7 @@
         ${exam ? `<div class="small muted">NILAI</div><div class="score-big">${ss.pct}</div>` : `<div class="result-stars">${starsTxt(ss.stars)}</div>`}
         <h2>${msg}</h2>
         <p class="muted" style="margin:0">Benar <b>${ss.score}</b> dari ${ss.qs.length} soal · +${ss.xp} XP${ss.dailyBonus ? ' (termasuk bonus harian +20)' : ''}</p>
+        ${ss.uji ? `<div class="small" style="font-weight:800">${ss.pct >= 80 ? '🏅 Topik ini sekarang DIKUASAI!' : `Uji topik butuh ≥ 80% untuk lencana Dikuasai${ss.ujiOld ? ` · terbaik sebelumnya ${ss.ujiOld}` : ''}.`}</div>` : ''}
         ${ss.aoRes ? `<div class="stack" style="text-align:left"><b>Profil kemampuan</b>${aoProfile(ss.aoRes, ss.aoPrev)}<p class="small muted" style="margin:0">Skor latihan untuk melihat perkembangan, bukan skor IQ resmi.</p></div>` : ''}
         ${ss.mistakes.length && ss.packId ? `<p class="small muted" style="margin:0">Soal yang salah akan muncul lagi di seri berikutnya.</p>` : ''}
         ${ss.newBadges.length ? `<div class="row wrap" style="justify-content:center">${ss.newBadges.map((b) => `<span class="pill">${b.icon} Lencana baru: ${b.name}</span>`).join('')}</div>` : ''}
@@ -826,15 +808,15 @@
 
   // --- MAIN tab (permainan + lencana)
   VIEWS.main = () => {
-    const k = kid();
-    return `${topbar('🎮 Main', '', `<button class="avatar" data-act="who" aria-label="Ganti anak">${k.avatar}</button>`)}
+    const k = kid(); const mt = view.mt === 'hadiah' ? 'hadiah' : 'game';
+    return `${topbar('🎮 Main', '', avatarBtn(k))}
     <div class="stack">
-      ${booksSection(k)}
-      <p class="muted small" style="margin:6px 0 0">${Object.values(GAME_NAME).length} permainan. Soal yang sudah keluar tidak diulang sampai semua dicoba.</p>
+      <p class="tab-desc">Main game seru dan tukar XP dengan hadiah.</p>
+      <div class="chips"><button class="chip ${mt === 'game' ? 'on' : ''}" data-act="mainTab" data-v="game">🕹️ Game</button><button class="chip ${mt === 'hadiah' ? 'on' : ''}" data-act="mainTab" data-v="hadiah">🎁 Hadiah</button></div>
+      ${mt === 'hadiah' ? kidRewards(k) : `<p class="muted small" style="margin:0">${Object.values(GAME_NAME).length} permainan. Soal yang sudah keluar tidak diulang sampai semua dicoba.</p>
       ${GAME_MENU.map(([sec, items]) => `<h2 style="margin:6px 0 0">${sec}</h2>${items.map(([id, ico, name, desc, rec]) => `<button class="list-item" data-act="game" data-id="${id}"><span class="ico" style="background:var(--game)">${ico}</span><span class="meta"><h3>${name}</h3><span class="muted small">${desc}${k.games[id] ? ` · rekor ${k.games[id]}${rec || ''}` : ''}</span></span>›</button>`).join('')}`).join('')}
-      ${rewardsCard(k)}
       <h2>Lencanaku</h2>
-      <div class="card"><div class="row wrap">${BADGES.map((b) => `<span class="pill" style="${k.badges.includes(b.id) ? '' : 'opacity:.35'}">${b.icon} ${b.name}</span>`).join('')}</div></div>
+      <div class="card"><div class="row wrap">${BADGES.map((b) => `<span class="pill" style="${k.badges.includes(b.id) ? '' : 'opacity:.35'}">${b.icon} ${b.name}</span>`).join('')}</div></div>`}
       ${footer()}
     </div>${tabbar('main')}`;
   };
@@ -867,7 +849,7 @@
     const k = kid(); const b = bookById(view.id); if (!b) return VIEWS.main();
     const pr = bookProg(k, b); const st = bookStats(k, b); const T = bookTotal(b);
     const themes = b.themes && b.themes.length ? b.themes : [{ name: b.title, icon: b.icon || '📘', from: 1, to: b.pages.length }];
-    return `${topbar(`${b.icon || '📘'} ${esc(b.title)}`, 'tabMain')}
+    return `${topbar(`${b.icon || '📘'} ${esc(b.title)}`, 'tabMateri')}
     <div class="stack">
       <div class="hero"><div class="small" style="font-weight:800;color:#6B4A8C">${esc((b.brand || '').toUpperCase())} · KELAS ${b.grade}</div>
         <div style="font-size:20px;font-weight:900;line-height:1.25">${st.done ? `${st.done} dari ${st.n} halaman selesai` : `${st.n} lembar kerja seru menunggumu!`}</div>
@@ -1638,7 +1620,7 @@
   const aoList = (k, all) => AO_ALL.filter((s) => all || !hiddenFor(k).has(s.id));
   const tkaName = (k) => (k.grade >= 6 ? 'Persiapan TKA' : 'Pemanasan TKA');
   const tkaGradeG = (k) => Math.min(6, Math.max(4, k.grade));
-  function topicStat(k, key) { const p = k.progress[key] || {}; return { tried: !!p.total, acc: p.total ? Math.round(p.correct / p.total * 100) : null, best: p.bestPct || 0, n: p.attempts || 0, at: p.lastAt || 0 }; }
+  function topicStat(k, key) { const p = k.progress[key] || {}; return { tried: !!p.total, acc: p.total ? Math.round(p.correct / p.total * 100) : null, best: Math.max(p.bestPct || 0, p.uji || 0), n: p.attempts || 0, at: p.lastAt || 0 }; }
   const readyOf = (k, keys) => (keys.length ? Math.round(keys.reduce((a, key) => a + topicStat(k, key).best, 0) / keys.length) : 0);
   const tkaReady = (k, which) => readyOf(k, tkaList(k, true).filter((t) => (which === 'mat' ? t.dom !== 'bin' : t.dom === 'bin')).map((t) => 'tka:' + t.id));
   function statusPill(k, key) { const s = topicStat(k, key); if (!s.tried) return '<span class="st st-new">belum dicoba</span>'; if (s.best >= 80) return '<span class="st st-ok">dikuasai</span>'; return `<span class="st st-mid">${s.acc}% benar</span>`; }
@@ -1750,7 +1732,7 @@
     const ok = q.kind === 'pgk' ? q.items.every((it, i) => !!sel[i] === it.ok) : q.rows.every((r, i) => sel[i] === r.ok);
     ss.picked = ok ? 1 : 0;
     const pickedTxt = q.kind === 'pgk' ? q.items.filter((_, i) => sel[i]).map((x) => x.t).join('; ') : q.rows.map((r, i) => (sel[i] ? 'B' : 'S')).join(', ');
-    if (ok) { ss.score++; ss.xp += 15; if (ss.aoTest && q.sub) ss.subScore[q.sub] = (ss.subScore[q.sub] || 0) + 1; beep(true); } else { ss.mistakes.push({ q, picked: pickedTxt }); recMiss(q, pickedTxt); beep(false); }
+    if (ok) { ss.score++; ss.xp += 15; if (ss.aoTest && q.sub) ss.subScore[q.sub] = (ss.subScore[q.sub] || 0) + 1; wbDel(ss, q); beep(true); } else { ss.mistakes.push({ q, picked: pickedTxt }); recMiss(q, pickedTxt); wbAdd(ss, q); beep(false); }
     render(); const fb = app.querySelector('.feedback'); if (fb) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function aoProfile(r, prev) {
@@ -1776,21 +1758,20 @@
       <div class="card row" style="background:#ECE8FF"><span style="font-size:34px">🧠</span><div class="grow"><div class="small" style="font-weight:900;color:#4B3A8C;letter-spacing:.03em">TANTANGAN ASAH OTAK</div><b>${done ? 'Hari ini sudah selesai ✅' : '5 soal pola & logika'}</b><div class="small muted">${done ? 'Besok ada tantangan baru' : '± 4 menit · bonus +20 XP'}${la ? ` · tes terakhir ${la.tot}/40` : ''}</div></div><button class="pill" data-act="${done ? 'tabAsah' : 'aoDaily'}" style="${done ? '' : 'background:var(--ink);color:#fff'}">${done ? 'Lihat' : 'Mulai'}</button></div>`;
   }
   function tkaTopicCard(k, t) {
-    return `<div class="card stack" style="padding:12px 14px"><div class="row"><span class="ico-sm" style="background:${t.dom === 'bin' ? '#FFD6E0' : '#DCE7FF'}">${t.icon}</span><div class="grow"><h3 style="font-size:16px">${esc(t.title)}</h3>${statusPill(k, 'tka:' + t.id)}</div></div>
-      <div class="row"><button class="btn secondary sm" data-act="tkaLearn" data-t="${t.id}">📇 Materi</button><button class="btn sm" data-act="tkaGo" data-t="${t.id}">✏️ Latihan</button></div></div>`;
+    return `<button class="list-item" data-act="openTopik" data-src="tka" data-t="${t.id}"><span class="ico" style="background:${t.dom === 'bin' ? '#FFD6E0' : '#DCE7FF'}">${t.icon}</span><span class="meta"><h3>${esc(t.title)}</h3>${statusPill(k, 'tka:' + t.id)}</span>›</button>`;
   }
   function tkaSection(k) {
     const list = tkaList(k);
     return ['bil', 'geo', 'data', 'bin'].map((dom) => { const ts = list.filter((t) => t.dom === dom); if (!ts.length) return ''; const [ic, nmd] = LT.DOMS[dom]; return `<h2 style="margin:6px 0 0">${ic} ${nmd}</h2>${ts.map((t) => tkaTopicCard(k, t)).join('')}`; }).join('');
   }
   function aoSection(k) {
-    return aoList(k).map((s) => `<div class="card stack" style="padding:12px 14px;background:${s.color}"><div class="row"><span style="font-size:30px">${s.icon}</span><div class="grow"><h3 style="font-size:16px">${esc(s.name)}</h3><div class="small">${esc(s.desc)}</div>${statusPill(k, 'ao:' + s.id)}</div></div>
-      <div class="row"><button class="btn secondary sm" data-act="aoLearn" data-t="${s.id}">💡 Tips</button><button class="btn sm" data-act="aoGo" data-t="${s.id}">✏️ Latihan 10 soal</button></div></div>`).join('');
+    return aoList(k).map((s) => `<button class="list-item" data-act="openTopik" data-src="ao" data-t="${s.id}" style="background:${s.color}"><span class="ico" style="background:#fff">${s.icon}</span><span class="meta"><h3>${esc(s.name)}</h3><span class="small">${esc(s.desc)}</span><br>${statusPill(k, 'ao:' + s.id)}</span>›</button>`).join('');
   }
   VIEWS.tka = () => {
     const k = kid(); if (!k) return VIEWS.who(); if (!tkaFor(k)) return VIEWS.asah();
     return `${topbar('🎯 ' + tkaName(k), '', avatarBtn(k))}
     <div class="stack">
+      <p class="tab-desc">Latihan khusus Tes Kemampuan Akademik (TKA) SD kelas 6.</p>
       ${tkaHomeCard(k).replace('<button class="btn" data-act="tabTka" style="background:var(--ink);color:#fff">Latihan TKA</button>', '')}
       <div class="card small" style="font-weight:700">Mengikuti kisi-kisi TKA SD dari Pusmendik: Matematika (bilangan, geometri & pengukuran, data) dan Bahasa Indonesia (membaca). Bentuk soal: pilihan ganda, pilihan ganda kompleks, dan benar/salah. Soalnya selalu baru.</div>
       <div class="tryout"><span style="font-size:28px">⏱️</span><div class="grow"><b>Tryout TKA</b><div class="small">25 soal · 60 menit · ada nilai akhir</div></div></div>
@@ -1803,6 +1784,7 @@
     const k = kid(); if (!k) return VIEWS.who(); const hist = (k.ao || []).slice(0, 6); const la = hist[0];
     return `${topbar('🧠 Asah Otak', '', avatarBtn(k))}
     <div class="stack">
+      <p class="tab-desc">Teka-teki logika, pola gambar, dan trik hitung cepat.</p>
       ${aoHomeCard(k)}
       <div class="card stack"><div class="row"><span style="font-size:30px">📝</span><div class="grow"><b>Tes Asah Otak lengkap</b><div class="small muted">40 soal: verbal, numerik, figural, logika · 30 menit</div></div></div>
         ${la ? `<div class="small" style="font-weight:800">Tes terakhir: ${la.tot}/40 · ${new Date(la.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</div>${aoProfile(la, hist[1])}` : ''}
@@ -1943,6 +1925,153 @@
       ${past.length ? `<div class="card stack" style="background:#E2F4EA;box-shadow:none"><b>Sudah lewat</b>${past.map((e) => `<div class="small">${esc(e.title)} · ${fmtDate(e.start)} <button class="linkbtn" data-act="jDel" data-id="${esc(e.id)}">${view.confirmJ === e.id ? 'yakin hapus?' : 'hapus'}</button></div>`).join('')}</div>` : ''}`;
   }
 
+  // ---------- v1.9: halaman topik (materi → latihan → uji), beranda rapi, hadiah berkategori ----------
+  const UJI_LEN = 15;
+  function topicDesc(v) {
+    if (!v) return null;
+    if (v.src === 'tka') { const t = tkaTopic(v.t); if (!t) return null; return { key: 'tka:' + t.id, title: t.title, icon: t.icon, color: t.dom === 'bin' ? '#FFD6E0' : '#DCE7FF', cards: t.cards, head: `🎯 ${LT.DOMS[t.dom][1]}`, back: 'tabTka', subj: 'tka', make: () => makeTkaSession(t.id), uji: () => { const k = kid(); return t.dom === 'bin' ? drawTeks(k, t.tipe, 3) : drawGen(k, 'tka:' + t.id, () => t.gen(tkaGradeG(k)), UJI_LEN); } }; }
+    if (v.src === 'ao') { const s = aoSub(v.t); if (!s) return null; return { key: 'ao:' + s.id, title: s.name, icon: s.icon, color: s.color, cards: s.cards, head: '🧠 Asah Otak', back: 'tabAsah', subj: 'asah', make: () => makeAoSession(s.id), uji: () => { const k = kid(); return drawGen(k, 'ao:' + s.id, () => s.gen(k.grade), UJI_LEN); } }; }
+    const s = subj(v.s); const t = s && findTopic(v.s, v.g, v.t); if (!t) return null;
+    return { key: t.id, title: t.title, icon: t.icon, color: s.color, cards: t.learn.map((c) => ({ t: c.t, b: c.b })), head: `${s.icon} ${s.name} · kelas ${v.g}`, back: 'topikToMateri', subj: v.s, g: v.g, lang: t.lang, make: () => makeTopicSession(v.s, v.g, v.t),
+      uji: () => { const qs = []; const seen = new Set(); let guard = 0; while (qs.length < UJI_LEN && guard++ < 120) { const q = t.gen.call(t); const key = q.q + '|' + q.answer + '|' + (q.visual || '').length; if (seen.has(key) && guard < 100) continue; seen.add(key); qs.push(q); } return qs; } };
+  }
+  const retOf = (v) => ({ src: v.src, s: v.s, g: v.g, t: v.t });
+  function wbList(k, key) { return ((S.wbank[k.id] || {})[key]) || []; }
+  const wbSig = (q) => plain(q.q) + '|' + plain(q.answer || '');
+  function wbAdd(ss, q) {
+    if (ss.packId || q.type === 'es') return; const key = q.tk || ss.key; if (!key || key.startsWith('tkaTry') || key === 'aotest') { if (!q.tk) return; }
+    const k = kid(); const m = S.wbank[k.id] || (S.wbank[k.id] = {}); const arr = m[q.tk || key] || (m[q.tk || key] = []);
+    if (arr.some((x) => wbSig(x) === wbSig(q))) return; arr.unshift(Object.assign({}, q)); arr.splice(10);
+  }
+  function wbDel(ss, q) { if (!ss.ulang) return; const k = kid(); const m = S.wbank[k.id] || {}; const key = q.tk || ss.key; if (m[key]) m[key] = m[key].filter((x) => wbSig(x) !== wbSig(q)); }
+  function startTopik(mode, v) {
+    const D = topicDesc(v); const k = kid(); if (!D) return; let ss;
+    if (mode === 'latihan') ss = D.make();
+    else if (mode === 'uji') ss = baseSession({ mode: 'latihan', uji: true, key: D.key, subj: D.subj, g: D.g, title: 'Uji topik · ' + D.title, icon: D.icon, lang: D.lang || 'id', qs: D.uji(), retry: { type: 'topik' } });
+    else { const qs = wbList(k, D.key).map((q) => Object.assign({}, q)); if (!qs.length) return toast('Tidak ada soal yang salah 🎉'); ss = baseSession({ mode: 'latihan', ulang: true, key: D.key, subj: D.subj, g: D.g, title: 'Ulangi yang salah · ' + D.title, icon: D.icon, lang: D.lang || 'id', qs: shuffle(qs), retry: { type: 'topik' } }); }
+    ss.ret = retOf(v); ss.tmode = mode; session = ss; go('quiz');
+  }
+  VIEWS.topik = () => {
+    const k = kid(); if (!k) return VIEWS.who(); const D = topicDesc(view); if (!D) return VIEWS.materi();
+    const p = k.progress[D.key] || {}; const seri = p.attempts || 0; const wrong = wbList(k, D.key); const best = Math.max(p.bestPct || 0, p.uji || 0);
+    const logs = k.log.filter((l) => l.tid === D.key && l.mode === 'latihan').slice(0, 4); const ujiOpen = seri >= 3; const mastered = (p.uji || 0) >= 80;
+    const dd = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    return `${topbar(esc(D.title), D.back === 'topikToMateri' ? 'topikToMateri' : D.back)}
+    <div class="stack">
+      <div class="small muted" style="font-weight:800">${D.head}</div>
+      <div class="card row" style="background:#FFF1E2;box-shadow:none"><span style="font-size:30px">${mastered ? '🏅' : '⭐'}</span><div class="grow"><b>${seri ? `Terbaik ${best}% · ${seri} seri selesai` : 'Belum mulai latihan'}</b><div class="small muted">${mastered ? 'Topik ini sudah DIKUASAI! 🎉' : ujiOpen ? 'Uji topik sudah terbuka. Dapatkan ≥ 80% supaya "Dikuasai".' : `Selesaikan ${3 - seri} seri latihan lagi untuk membuka Uji topik.`}</div></div></div>
+      <div class="row between"><h2 style="margin:0">📇 1. Baca materi</h2><span class="small muted">${D.cards.length} kartu</span></div>
+      <div class="kc-row">${D.cards.map((c) => `<div class="kc" style="background:${D.color}"><b>${rt(c.t)}</b><div>${rt(String(c.b).slice(0, 80))}${String(c.b).length > 80 ? '…' : ''}</div></div>`).join('')}</div>
+      <button class="btn secondary" data-act="topikLearn">Baca kartu materi</button>
+      <div class="row between" style="margin-top:4px"><h2 style="margin:0">✏️ 2. Latihan soal</h2><span class="small muted">soal selalu baru</span></div>
+      <div class="card stack">
+        <button class="btn" data-act="topikGo" data-v="latihan">Latihan seri ${seri + 1} · ${D.subj === 'tka' && view.src === 'tka' && tkaTopic(view.t).dom === 'bin' ? '2 bacaan' : '10 soal'}</button>
+        ${logs.length ? `<div>${logs.map((l, i) => `<div class="sr"><span class="grow"><b>Seri ${Math.max(1, seri - i)}</b> · ${dd(l.at)}</span><span>${l.score}/${l.total}</span><span class="stars">${starsTxt(l.stars || 0)}</span></div>`).join('')}</div>` : ''}
+        ${wrong.length ? `<button class="btn secondary" data-act="topikGo" data-v="ulang">🔁 Ulangi ${wrong.length} soal yang salah</button>` : ''}
+      </div>
+      ${ujiOpen ? `<button class="list-item" data-act="topikGo" data-v="uji" style="background:#ECE8FF;box-shadow:none"><span class="ico" style="background:#fff">🏁</span><span class="meta"><h3>3. Uji topik · ${UJI_LEN} soal</h3><span class="small muted">${p.uji ? `Nilai uji terbaik ${p.uji}` : 'Tanpa tips. Dapat ≥ 80% → lencana Dikuasai'}</span></span>›</button>`
+        : `<div class="list-item" style="background:#F1EFF8;box-shadow:none;opacity:.8"><span class="ico" style="background:#fff">🏁</span><span class="meta"><h3>3. Uji topik · ${UJI_LEN} soal</h3><span class="small muted">Terbuka setelah 3 seri latihan</span></span>🔒</div>`}
+      ${footer()}
+    </div>`;
+  };
+
+  // ----- beranda -----
+  function weekSummary(k) {
+    const since = Date.now() - 7 * 864e5; const ls = k.log.filter((l) => l.at >= since);
+    const days = new Set(ls.map((l) => dstr(new Date(l.at)))).size; const tot = ls.reduce((a, l) => a + (l.total || 0), 0); const sc = ls.reduce((a, l) => a + (l.score || 0), 0);
+    const left = tasksFor(k.id).filter((t) => taskDone(k, t) < t.target).length;
+    let txt = days ? `Kamu belajar ${days} hari minggu ini${tot ? ` dengan ${Math.round(sc / tot * 100)}% jawaban benar` : ''}.` : 'Minggu ini belum ada latihan. Yuk mulai dari "Hari ini" di bawah!';
+    if (left) txt += ` Tinggal ${left} tugas lagi, semangat!`; else if (days && tasksFor(k.id).length) txt += ' Semua tugas sudah beres, hebat! 🎉';
+    return txt;
+  }
+  function rewardNudge(k) {
+    const rs = rewardsFor(k).filter((r) => !rewardUsed(k, r)); if (!rs.length) return '';
+    const av = xpAvail(k); const can = rs.filter((r) => r.cost <= av); const next = rs.filter((r) => r.cost > av).sort((a, b) => a.cost - b.cost)[0];
+    if (can.length) { const top = can.sort((a, b) => b.cost - a.cost)[0]; return `<button class="nudge can" data-act="goHadiah"><span style="font-size:26px">🎁</span><span class="grow"><b>Bisa tukar ${can.length} hadiah!</b><span class="small">misalnya ${esc(top.emoji || '🎁')} ${esc(top.name)}</span></span><span class="pill" style="background:var(--ink);color:#fff">Tukar</span></button>`; }
+    if (!next) return '';
+    return `<button class="nudge" data-act="goHadiah"><span style="font-size:26px">${esc(next.emoji || '🎁')}</span><span class="grow"><b>Tinggal ${next.cost - av} XP lagi</b><span class="small">untuk ${esc(next.name)}</span><span class="bar"><i style="width:${Math.round(av / next.cost * 100)}%;background:#F7A8C4"></i></span></span><span class="pill">Lihat</span></button>`;
+  }
+  function todayCard(k) {
+    const rows = []; const pack = kidPack(k);
+    tasksFor(k.id).filter((t) => taskDone(k, t) < t.target).sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9'))).slice(0, 4).forEach((t) => { const dl = dueLabel(t.due); const ic = t.type === 'tka' ? '🎯' : t.type === 'asah' ? '🧠' : t.type === 'buku' ? '📘' : t.type === 'bebas' ? '📝' : '✏️';
+      rows.push(`<div class="next-row"><span class="ico-sm" style="background:#DCE7FF">${ic}</span><div class="grow"><b>${esc(t.title)}</b><div class="small muted">${[t.by ? 'dari ' + esc(t.by) : 'tugas', t.target > 1 ? `${taskDone(k, t)}/${t.target}` : '', dl].filter(Boolean).join(' · ')}</div></div><button class="pill" data-act="doTask" data-id="${t.id}" style="background:var(--ink);color:#fff">${t.type === 'bebas' ? 'Selesai' : 'Kerjakan'}</button></div>`); });
+    const ex = tkaExam(); if (k.grade >= 6 && ex && ex.start && daysTo(ex.start) >= 0 && daysTo(ex.start) <= 60) rows.push(`<div class="next-row"><span class="ico-sm" style="background:#FFF1E2">🎯</span><div class="grow"><b>TKA SD</b><div class="small muted">${fmtDate(ex.start)}</div></div><span class="hpill">H-${daysTo(ex.start)}</span></div>`);
+    if (pack && pack.start && daysTo(pack.end || pack.start) >= 0 && daysTo(pack.start) <= 30) rows.push(`<div class="next-row"><span class="ico-sm" style="background:#E2F4EA">📦</span><div class="grow"><b>${esc(pack.title)}</b><div class="small muted">${daysTo(pack.start) > 0 ? fmtDate(pack.start) : 'sedang berlangsung'}</div></div><button class="pill" data-act="tab" data-v="ujian">Latih</button></div>`);
+    const ner = nextExamRow(k); if (ner) rows.push(ner);
+    const now = new Date(); if (S.cfg.aoMonthly !== false && now.getDate() <= 7 && !(k.ao || []).some((r) => new Date(r.at).getMonth() === now.getMonth() && new Date(r.at).getFullYear() === now.getFullYear())) rows.push(`<div class="next-row"><span class="ico-sm" style="background:#E2F4EA">🗓️</span><div class="grow"><b>Tes Asah Otak bulanan</b><div class="small muted">40 soal · 30 menit</div></div><button class="pill" data-act="aoTest">Mulai</button></div>`);
+    const dn = k.daily === today();
+    rows.push(`<div class="next-row"><span class="ico-sm" style="background:#ECE8FF">🧠</span><div class="grow"><b>Tantangan Asah Otak</b><div class="small muted">${dn ? 'Sudah selesai hari ini ✅' : '5 soal · bonus +20 XP'}</div></div>${dn ? '' : '<button class="pill" data-act="aoDaily">Mulai</button>'}</div>`);
+    return `<div class="card stack today">${rows.join('')}</div>`;
+  }
+  function continueCard(k) {
+    let v = null; let sub = '';
+    for (const l of k.log) {
+      if (l.mode !== 'latihan' || !l.tid) continue;
+      if (l.tid.startsWith('tka:') && tkaTopic(l.tid.slice(4))) { v = { src: 'tka', t: l.tid.slice(4) }; break; }
+      if (l.tid.startsWith('ao:') && aoSub(l.tid.slice(3))) { v = { src: 'ao', t: l.tid.slice(3) }; break; }
+      if (!l.packId && l.subj && subj(l.subj) && l.g && findTopic(l.subj, l.g, l.tid)) { v = { src: 'c', s: l.subj, g: l.g, t: l.tid }; break; }
+    }
+    if (!v) { const s0 = C.SUBJECTS[0]; const t0 = topicsOf(s0.id, k.grade)[0]; if (!t0) return ''; v = { src: 'c', s: s0.id, g: k.grade, t: t0.id }; sub = 'Mulai dari sini'; }
+    const D = topicDesc(v); if (!D) return ''; const p = k.progress[D.key] || {};
+    if (!sub) sub = `Latihan seri ${(p.attempts || 0) + 1}${p.bestPct ? ` · terbaik ${Math.max(p.bestPct || 0, p.uji || 0)}%` : ''}`;
+    return `<h2 class="sec">▶️ Lanjutkan belajar</h2><button class="list-item" data-act="openTopik" data-src="${v.src}" data-s="${v.s || ''}" data-g="${v.g || ''}" data-t="${v.t}"><span class="ico" style="background:${D.color}">${D.icon}</span><span class="meta"><h3>${esc(D.title)}</h3><span class="small muted">${esc(D.head.replace(/^\S+ /, ''))} · ${sub}</span></span>›</button>`;
+  }
+  function goGrid(k) {
+    const T = [['materi', '📚 Materi', 'Pelajaran sekolah per kelas', '#DCE7FF']].concat(tkaFor(k) ? [['tka', '🎯 TKA', k.grade >= 6 ? 'Siap-siap tes kelas 6' : 'Pemanasan tes kelas 6', '#FFF1E2']] : [], [['asah', '🧠 Asah Otak', 'Teka-teki logika & trik hitung', '#ECE8FF'], ['main', '🎮 Main', 'Game & tukar hadiah', '#E2F4EA']]);
+    return `<div class="grid2">${T.map(([v, n, d, c]) => `<button class="go-tile" data-act="tab" data-v="${v}" style="background:${c}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`;
+  }
+
+  // ----- hadiah berkategori (kategori & info tambahan disimpan di S.cfg, ikut sinkron keluarga) -----
+  const RCAT_DEF = [{ id: 'santai', emoji: '🛋️', name: 'Waktu santai' }, { id: 'keluarga', emoji: '👨‍👩‍👧‍👦', name: 'Keluarga' }, { id: 'jajan', emoji: '🍦', name: 'Jajan & barang' }, { id: 'spesial', emoji: '🌟', name: 'Spesial' }];
+  const RCAT_COL = ['#E3D7FF', '#C9F2D9', '#FFE7C7', '#FFD6E0', '#DCE7FF', '#E2F4EA', '#FFF1E2', '#F1EFF8'];
+  const REWARD_SEED = [['santai', '🎮', 'Main game 30 menit', 200], ['santai', '📺', 'Nonton kartun 1 episode', 150], ['santai', '🛌', 'Tidur 30 menit lebih malam (hari libur)', 300],
+    ['keluarga', '🏖️', 'Liburan keluarga ke pantai', 3000], ['keluarga', '🍕', 'Makan malam di luar, pilih tempatnya', 1200], ['keluarga', '🎬', 'Nonton bioskop bareng', 1500], ['keluarga', '🚲', 'Bersepeda bareng Daddy', 400],
+    ['jajan', '🍦', 'Es krim', 250], ['jajan', '📚', 'Buku cerita baru', 900], ['jajan', '✏️', 'Alat tulis lucu', 500],
+    ['spesial', '🍳', 'Pilih menu sarapan hari Minggu', 350], ['spesial', '🎁', 'Kejutan spesial', 2000],
+    ['hobi', '⚽', 'Sepatu bola baru', 4000], ['hobi', '🏊', 'Berenang Sabtu sore', 600]];
+  const rmeta = (r) => (S.cfg.rmeta || {})[r.id] || {};
+  function rewardCats() {
+    const over = S.cfg.rcats || [];
+    const list = RCAT_DEF.map((c) => Object.assign({}, c, over.find((o) => o.id === c.id) || {})).concat(over.filter((o) => !RCAT_DEF.some((c) => c.id === o.id))).filter((c) => !c.del);
+    const ids = new Set(list.map((c) => c.id)); if (S.remote.rewards.some((r) => !ids.has(rmeta(r).cat))) list.push({ id: 'lain', emoji: '🎁', name: 'Lainnya' });
+    list.forEach((c, i) => { c.color = RCAT_COL[i % RCAT_COL.length]; }); return list;
+  }
+  const catOf = (r, cats) => { const c = rmeta(r).cat; return (cats || rewardCats()).some((x) => x.id === c && x.id !== 'lain') ? c : 'lain'; };
+  const rewardsFor = (k) => S.remote.rewards.filter((r) => r.active !== false && (!(rmeta(r).kids || []).length || rmeta(r).kids.includes(k.id)));
+  const rewardUsed = (k, r) => !!rmeta(r).once && S.remote.redemptions.some((x) => x.kidId === k.id && x.rewardId === r.id && x.status !== 'ditolak');
+  function seedRewards() {
+    if (S.cfg.rSeeded || isKidPhone()) return; const have = new Set(S.remote.rewards.map((r) => String(r.name).toLowerCase())); const meta = Object.assign({}, S.cfg.rmeta || {});
+    if (!(S.cfg.rcats || []).some((c) => c.id === 'hobi')) S.cfg.rcats = (S.cfg.rcats || []).concat([{ id: 'hobi', emoji: '⚽', name: 'Hobi' }]);
+    REWARD_SEED.forEach(([cat, e, n, c]) => { if (have.has(n.toLowerCase())) return; const id = uid(); queueOp('saveReward', { id, name: n, emoji: e, cost: c, active: true }); meta[id] = { cat }; });
+    S.cfg.rmeta = meta; S.cfg.rSeeded = true; pushCfg();
+  }
+  function kidRewards(k) {
+    const av = xpAvail(k); const cats = rewardCats(); const rs = rewardsFor(k); const mine = S.remote.redemptions.filter((r) => r.kidId === k.id).sort((a, b) => b.at - a.at).slice(0, 4); const pend = mine.filter((r) => r.status === 'menunggu').length;
+    if (!rs.length) return `<div class="card small muted">🎁 Belum ada hadiah. Nanti ${esc(caller())} bisa menambahkan hadiah yang bisa ditukar dengan XP.</div>`;
+    const withItems = cats.map((c) => Object.assign({}, c, { items: rs.filter((r) => catOf(r, cats) === c.id) })).filter((c) => c.items.length);
+    const open = withItems.find((c) => c.id === view.rc);
+    return `<div class="card row" style="background:#FFF1E2;box-shadow:none"><span style="font-size:30px">⭐</span><div class="grow"><b style="font-size:17px">${av} XP bisa ditukar</b><div class="small muted">${pend ? `${pend} hadiah menunggu persetujuan ${esc(caller())}` : 'Kumpulkan XP dari latihan dan tugas'}</div></div></div>
+      <h2 style="margin:0">Pilih kategori</h2>
+      <div class="grid2">${withItems.map((c) => `<button class="rcat ${open && open.id === c.id ? 'on' : ''}" data-act="rcPick" data-v="${esc(c.id)}" style="background:${c.color}"><span style="font-size:26px">${esc(c.emoji)}</span><b>${esc(c.name)}</b><span class="small">${c.items.length} hadiah</span></button>`).join('')}</div>
+      ${open ? `<div class="row between"><h2 style="margin:0">${esc(open.emoji)} ${esc(open.name)}</h2><button class="pill" data-act="rcPick" data-v="">Tutup</button></div>
+        <div class="card stack">${open.items.slice().sort((a, b) => a.cost - b.cost).map((r) => { const used = rewardUsed(k, r); const can = av >= r.cost && !used; const conf = view.confirmR === r.id; return `<div class="row"><span style="font-size:26px">${esc(r.emoji || '🎁')}</span><div class="grow"><b>${esc(r.name)}</b><div class="small muted">${r.cost} XP${used ? ' · sudah ditukar' : can ? '' : ` · kurang ${r.cost - av} XP`}${rmeta(r).once && !used ? ' · sekali saja' : ''}</div></div><button class="pill" data-act="redeem" data-id="${r.id}" ${can ? 'style="background:var(--ink);color:#fff"' : 'disabled style="opacity:.45"'}>${used ? '✓' : conf ? 'Yakin?' : can ? 'Tukar' : 'Kumpulkan'}</button></div>`; }).join('')}</div>` : ''}
+      ${mine.length ? `<div class="card stack small"><b>Riwayat tukar</b>${mine.map((r) => `<div>${r.status === 'menunggu' ? '⏳' : r.status === 'disetujui' ? '✅' : '↩️'} ${esc(r.rewardName)} — ${r.status === 'menunggu' ? `menunggu ${esc(caller())}` : r.status}</div>`).join('')}</div>` : ''}`;
+  }
+  function parentRewardCat(c) {
+    const cats = rewardCats(); const items = S.remote.rewards.filter((r) => catOf(r, cats) === c.id).sort((a, b) => a.cost - b.cost);
+    const rf = view.rf && view.rf.cat === c.id ? view.rf : (view.rf = { emoji: '🎁', name: '', cost: 500, once: false, kids: [], cat: c.id, editId: null });
+    const custom = !RCAT_DEF.some((x) => x.id === c.id) && c.id !== 'lain';
+    return `${c.id !== 'lain' ? `<div class="card stack"><label class="fl">Nama kategori<input id="rcName2" value="${esc(c.name)}" maxlength="30"></label><div class="row"><button class="btn secondary sm" data-act="rcRename" data-id="${esc(c.id)}">Simpan nama</button>${!items.length ? `<button class="btn ghost sm" data-act="rcDel" data-id="${esc(c.id)}">${view.confirmRc === c.id ? 'Yakin hapus?' : 'Hapus kategori'}</button>` : ''}</div></div>` : ''}
+      <div class="card stack">${items.length ? items.map((r) => { const m = rmeta(r); const kn = (m.kids || []).map((id) => (S.kids.find((x) => x.id === id) || {}).name).filter(Boolean); return `<div class="row"><span style="font-size:26px">${esc(r.emoji || '🎁')}</span><div class="grow"><b>${esc(r.name)}</b><div class="small muted">${r.cost} XP · ${kn.length ? esc(kn.join(' & ')) : 'semua anak'}${m.once ? ' · sekali tukar' : ''}</div></div><button class="icon-btn" style="width:38px;height:38px" data-act="editReward" data-id="${r.id}" aria-label="Ubah">✏️</button><button class="icon-btn" style="width:38px;height:38px" data-act="delReward" data-id="${r.id}" aria-label="Hapus">${view.confirmRw === r.id ? '❓' : '🗑️'}</button></div>`; }).join('') : '<div class="small muted">Belum ada hadiah di kategori ini.</div>'}</div>
+      <div class="card stack open-edit"><h3>${rf.editId ? '✏️ Ubah hadiah' : `+ Tambah hadiah di ${esc(c.name)}`}</h3>
+        <div class="row" style="gap:8px;align-items:flex-end"><label class="fl" style="width:72px;flex:none">Ikon<input data-rf="emoji" value="${esc(rf.emoji)}" maxlength="4"></label><label class="fl grow">Nama hadiah<input data-rf="name" value="${esc(rf.name)}" placeholder="mis. Ke taman bermain" maxlength="40"></label></div>
+        <div class="row" style="gap:8px;align-items:flex-end"><label class="fl grow">Harga (XP)<input type="number" min="10" step="10" data-rf="cost" value="${esc(rf.cost)}"></label><label class="fl grow">Bisa ditukar<select data-rf="once"><option value="0" ${rf.once ? '' : 'selected'}>Berkali-kali</option><option value="1" ${rf.once ? 'selected' : ''}>Sekali saja</option></select></label></div>
+        <div class="fl">Untuk<div class="chips wrap">${S.kids.map((k) => `<label class="chip ${rf.kids.includes(k.id) ? 'on' : ''}"><input type="checkbox" data-rk="${k.id}" ${rf.kids.includes(k.id) ? 'checked' : ''} hidden> ${k.avatar} ${esc(k.name)}</label>`).join('')}</div><span class="small muted">Tidak dipilih = semua anak</span></div>
+        ${rf.editId ? `<label class="fl">Kategori<select data-rf="cat">${cats.filter((x) => x.id !== 'lain').map((x) => `<option value="${esc(x.id)}" ${x.id === rf.cat ? 'selected' : ''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        <button class="btn" data-act="saveReward">${rf.editId ? 'Simpan perubahan' : 'Simpan hadiah'}</button>${rf.editId ? '<button class="btn ghost" data-act="cancelReward">Batal ubah</button>' : ''}</div>
+      <div class="card small" style="background:#ECE8FF;box-shadow:none"><b>Tips harga:</b> 1 jawaban benar = 10 XP, jadi latihan 10 soal memberi sekitar 50–100 XP. Hadiah 200 XP kira-kira 3 latihan; 3.000 XP kira-kira sebulan rajin belajar.</div>`;
+  }
+
   // ---------- MODE ORANG TUA ----------
   let parentAuthed = 0;
   const isAuthed = () => isParentPhone() || Date.now() - parentAuthed < 10 * 60 * 1000;
@@ -2009,7 +2138,7 @@
     const syncBtn = connected() ? `<button class="icon-btn" data-act="syncNowBtn" aria-label="Sinkron sekarang" title="Sinkron">${S.sync.err ? '⚠️' : '🔄'}</button>` : '';
     const titles = { progress: '📈 Perkembangan', tugas: '📝 Tugas', hadiah: '🎁 Hadiah', materi: '📚 Materi anak', aku: '👤 Aku & pengaturan' };
     const secs = tab === 'aku' && view.sub ? settingSections()[view.sub] : null; const msub = tab === 'materi' && view.msub;
-    const head = tab === 'home' ? parentHeader(syncBtn) : secs ? topbar(`${secs.icon} ${esc(secs.name)}`, 'pakuBack', syncBtn) : msub ? topbar(view.msub === 'jadwal' ? '📅 Jadwal Tes' : '📖 Isi materi', 'pmBack', syncBtn) : topbar(titles[tab] || '', tab === 'progress' ? 'phome' : '', syncBtn);
+    const head = tab === 'home' ? parentHeader(syncBtn) : secs ? topbar(`${secs.icon} ${esc(secs.name)}`, 'pakuBack', syncBtn) : msub ? topbar(view.msub === 'jadwal' ? '📅 Jadwal Tes' : '📖 Isi materi', 'pmBack', syncBtn) : tab === 'hadiah' && view.rcat ? topbar((() => { const c = rewardCats().find((x) => x.id === view.rcat); return c ? `${esc(c.emoji)} ${esc(c.name)}` : '🎁 Hadiah'; })(), 'prcBack', syncBtn) : topbar(titles[tab] || '', tab === 'progress' ? 'phome' : '', syncBtn);
     const body = tab === 'home' ? parentHome() : tab === 'progress' ? parentProgress() : tab === 'tugas' ? parentTasks() : tab === 'hadiah' ? parentRewards() : tab === 'materi' ? parentMateri() : parentAku();
     return `${head}<div class="stack">${body}</div>${footer()}
       ${tab === 'home' && S.kids.length ? '<button class="fab" data-act="newTaskFor" data-id="" aria-label="Tugas baru">+</button>' : ''}
@@ -2172,14 +2301,14 @@
     const pend = S.remote.redemptions.filter((r) => r.status === 'menunggu');
     const hist = S.remote.redemptions.filter((r) => r.status !== 'menunggu').sort((a, b) => b.at - a.at).slice(0, 8);
     const kn = (id) => { const k = S.kids.find((x) => x.id === id); return k ? `${k.avatar} ${esc(k.name)}` : 'Anak'; };
-    const rf = view.rf || (view.rf = { emoji: '🎁', name: '', cost: 500, editId: null });
-    return `${pend.length ? `<div class="card stack" style="background:#FFF3DF"><h3>⏳ Menunggu persetujuan</h3>${pend.map((r) => `<div class="row"><div class="grow"><b>${kn(r.kidId)}</b> ingin <b>${esc(r.rewardName)}</b><div class="small muted">${r.cost} XP · ${fmtTime(r.at)}</div></div><button class="pill" data-act="approveRed" data-id="${r.id}">✅ Setujui</button><button class="pill" data-act="rejectRed" data-id="${r.id}">↩️ Tolak</button></div>`).join('')}<p class="small muted" style="margin:0">Jika ditolak, XP dikembalikan ke anak.</p></div>` : ''}
-      <div class="card stack"><h3>🎁 Daftar hadiah</h3>${S.remote.rewards.length ? S.remote.rewards.map((r) => `<div class="row"><span style="font-size:26px">${esc(r.emoji || '🎁')}</span><div class="grow"><b>${esc(r.name)}</b><div class="small muted">${r.cost} XP</div></div><button class="icon-btn" style="width:38px;height:38px" data-act="editReward" data-id="${r.id}" aria-label="Ubah">✏️</button><button class="icon-btn" style="width:38px;height:38px" data-act="delReward" data-id="${r.id}" aria-label="Hapus">${view.confirmRw === r.id ? '❓' : '🗑️'}</button></div>`).join('') : '<div class="small muted">Belum ada hadiah.</div>'}</div>
-      <div class="card stack"><h3>${rf.editId ? '✏️ Ubah hadiah' : '+ Tambah hadiah'}</h3>
-        ${rf.editId ? '' : `<div class="chips wrap">${[['🍦', 'Es krim', 500], ['🎮', '30 menit main game', 800], ['📚', 'Buku cerita baru', 1500], ['🍕', 'Makan pizza', 2000]].map(([e, n, c]) => `<button class="chip" data-act="quickReward" data-e="${e}" data-n="${n}" data-c="${c}">${e} ${n}</button>`).join('')}</div>`}
-        <div class="row" style="gap:8px"><div class="field" style="width:72px"><label>Ikon</label><input data-rf="emoji" value="${esc(rf.emoji)}" maxlength="4"></div><div class="field grow"><label>Nama hadiah</label><input data-rf="name" value="${esc(rf.name)}" placeholder="mis. Es krim" maxlength="40"></div></div>
-        <div class="field"><label>Harga (XP)</label><input type="number" min="10" step="10" data-rf="cost" value="${esc(rf.cost)}"></div>
-        <button class="btn" data-act="saveReward">${rf.editId ? 'Simpan perubahan' : 'Tambah hadiah'}</button>${rf.editId ? '<button class="btn ghost" data-act="cancelReward">Batal ubah</button>' : ''}</div>
+    const pendCard = pend.length ? `<div class="card stack" style="background:#FFF3DF;border:2px solid #F7A8C4"><h3>⏳ Menunggu persetujuan (${pend.length})</h3>${pend.map((r) => `<div class="row"><div class="grow"><b>${kn(r.kidId)}</b> ingin <b>${esc(r.rewardName)}</b><div class="small muted">${r.cost} XP · ${fmtTime(r.at)}</div></div><button class="pill" data-act="approveRed" data-id="${r.id}">✅ Setujui</button><button class="pill" data-act="rejectRed" data-id="${r.id}">↩️ Tolak</button></div>`).join('')}<p class="small muted" style="margin:0">Jika ditolak, XP dikembalikan ke anak.</p></div>` : '';
+    const cats = rewardCats();
+    if (view.rcat) { const c = cats.find((x) => x.id === view.rcat); if (c) return pendCard + parentRewardCat(c); view.rcat = null; }
+    return `${pendCard}
+      <div class="row between"><h2 style="margin:0">Kategori hadiah</h2><span class="small muted">ketuk untuk mengatur isinya</span></div>
+      ${cats.map((c) => { const it = S.remote.rewards.filter((r) => catOf(r, cats) === c.id); const cs = it.map((r) => r.cost); return `<button class="list-item" data-act="prc" data-v="${esc(c.id)}"><span class="ico" style="background:${c.color}">${esc(c.emoji)}</span><span class="meta"><h3>${esc(c.name)}</h3><span class="small muted">${it.length ? `${it.length} hadiah · ${Math.min(...cs)}–${Math.max(...cs)} XP` : 'belum ada hadiah'}</span></span>›</button>`; }).join('')}
+      ${view.rcAdd ? `<div class="card stack open-edit"><b>Kategori baru</b><div class="chips wrap">${['📚', '🎨', '🕌', '🧸', '🏆', '🎵', '🌳', '💡'].map((e) => `<button class="chip ${view.rcEmoji === e ? 'on' : ''}" data-act="rcEmoji" data-v="${e}">${e}</button>`).join('')}</div><label class="fl">Nama kategori<input id="rcName" value="${esc(view.rcNameV || '')}" placeholder="mis. Ibadah & kebaikan" maxlength="30"></label><div class="row"><button class="btn sm" data-act="rcSave">Simpan</button><button class="btn secondary sm" data-act="rcAdd">Batal</button></div></div>`
+        : `<button class="list-item dashed" data-act="rcAdd"><span class="ico" style="background:#F1EFF8">＋</span><span class="meta"><h3>Buat kategori sendiri</h3><span class="small muted">mis. Hobi, Ibadah & kebaikan</span></span></button>`}
       ${hist.length ? `<div class="card stack"><h3>Riwayat</h3>${hist.map((r) => `<div class="small">${r.status === 'disetujui' ? '✅' : '↩️'} ${kn(r.kidId)} — ${esc(r.rewardName)} (${r.cost} XP) · ${fmtTime(r.at)}</div>`).join('')}</div>` : ''}`;
   }
   VIEWS.syncSetup = () => `${topbar('🔗 Sinkron keluarga', S.unlocked ? (S.kids.length ? 'parent' : 'welcome') : 'gateBack')}
@@ -2239,7 +2368,18 @@
       tab() { go(d.v); }, tabMateri() { go('materi'); }, tabMain() { go('main'); },
       browseGrade() { view.grade = Number(d.v); render(); },
       subject() { go('subject', { id: d.id, g: Number(d.g) }); },
-      topic() { go('learn', { kind: 'topic', s: d.s, g: Number(d.g), t: d.t, i: 0 }); },
+      topic() { go('topik', { src: 'c', s: d.s, g: Number(d.g), t: d.t }); },
+      openTopik() { go('topik', { src: d.src, s: d.s || undefined, g: d.g ? Number(d.g) : undefined, t: d.t }); },
+      topikGo() { startTopik(d.v, retOf(view)); }, topikLearn() { go('learn', { kind: 'topik', ret: retOf(view), i: 0 }); },
+      topikToMateri() { go('materi', { grade: view.g, sj: view.s }); }, learnRet() { go('topik', view.ret); }, learnRetGo() { startTopik('latihan', view.ret); },
+      pickSj() { view.sj = d.v; render(); }, mainTab() { view.mt = d.v; render(); }, goHadiah() { go('main', { mt: 'hadiah' }); },
+      rcPick() { view.rc = d.v || null; view.confirmR = null; render(); },
+      prc() { view.rcat = d.v; view.rf = null; render(); window.scrollTo(0, 0); }, prcBack() { view.rcat = null; view.rf = null; render(); },
+      rcAdd() { view.rcAdd = !view.rcAdd; view.rcEmoji = view.rcEmoji || '📚'; view.rcNameV = ''; render(); },
+      rcEmoji() { const el = document.getElementById('rcName'); view.rcNameV = el ? el.value : ''; view.rcEmoji = d.v; render(); },
+      rcSave() { const n = ((document.getElementById('rcName') || {}).value || '').trim(); if (!n) return toast('Nama kategori belum diisi'); S.cfg.rcats = (S.cfg.rcats || []).concat([{ id: 'c' + uid().replace(/[^a-z0-9]/gi, '').slice(0, 8), emoji: view.rcEmoji || '🎁', name: n }]); pushCfg(); view.rcAdd = false; toast('Kategori ditambahkan'); render(); },
+      rcRename() { const n = ((document.getElementById('rcName2') || {}).value || '').trim(); if (!n) return toast('Nama kategori belum diisi'); const over = (S.cfg.rcats || []).slice(); const i = over.findIndex((o) => o.id === d.id); const c = rewardCats().find((x) => x.id === d.id) || {}; const rec = Object.assign({}, i >= 0 ? over[i] : { id: d.id, emoji: c.emoji }, { name: n }); if (i >= 0) over[i] = rec; else over.push(rec); S.cfg.rcats = over; pushCfg(); toast('Nama disimpan'); render(); },
+      rcDel() { if (view.confirmRc !== d.id) { view.confirmRc = d.id; return render(); } const over = (S.cfg.rcats || []).slice(); const i = over.findIndex((o) => o.id === d.id); if (i >= 0) over[i] = Object.assign({}, over[i], { del: true }); else over.push({ id: d.id, del: true }); S.cfg.rcats = over; pushCfg(); view.rcat = null; view.confirmRc = null; toast('Kategori dihapus'); render(); },
       packSubj() { const pack = kidPack(kid()); if (pack) go('packSubj', { s: d.s }); },
       packLearn() { go('learn', { kind: 'pack', s: d.s, b: d.b, i: 0 }); },
       packQuiz() { session = makePackSession(d.s, d.b); go('quiz'); },
@@ -2256,7 +2396,7 @@
       esShow() { esShow(); },
       esGrade() { esGrade(Number(d.v)); },
       answer() { answer(Number(d.j)); }, nextQ() { nextQ(); },
-      retry() { const r = session.retry; if (r.type === 'topic') session = makeTopicSession(r.sid, r.g, r.tid); else if (r.type === 'pack') session = makePackSession(r.sid, r.bid); else if (r.type === 'tka') session = makeTkaSession(r.tid); else if (r.type === 'tkaTry') { session = makeTkaTryout(r.which); session.left = session.secs; } else if (r.type === 'ao') session = makeAoSession(r.sid); else if (r.type === 'aoTest') { session = makeAoTest(); session.left = session.secs; } else if (r.type === 'daily') session = makeDaily(); else { session = makeExamSession(r.sid); session.left = session.secs; } go('quiz'); },
+      retry() { if (session.ret) { startTopik(session.tmode || 'latihan', session.ret); return; } const r = session.retry; if (r.type === 'topic') session = makeTopicSession(r.sid, r.g, r.tid); else if (r.type === 'pack') session = makePackSession(r.sid, r.bid); else if (r.type === 'tka') session = makeTkaSession(r.tid); else if (r.type === 'tkaTry') { session = makeTkaTryout(r.which); session.left = session.secs; } else if (r.type === 'ao') session = makeAoSession(r.sid); else if (r.type === 'aoTest') { session = makeAoTest(); session.left = session.secs; } else if (r.type === 'daily') session = makeDaily(); else { session = makeExamSession(r.sid); session.left = session.secs; } go('quiz'); },
       tabTka() { go('tka'); }, tabAsah() { go('asah'); }, sec() { view.sec = d.v; render(); }, secPel() { go('materi', { sec: 'pel' }); },
       tkaLearn() { go('learn', { kind: 'tka', t: d.t, i: 0 }); }, tkaGo() { session = makeTkaSession(d.t); go('quiz'); }, tkaGoFromLearn() { session = makeTkaSession(view.t); go('quiz'); },
       tkaTry() { session = makeTkaTryout(d.v); session.left = session.secs; go('quiz'); },
@@ -2367,7 +2507,7 @@
         else { session = makeExamSession(t.subj); session.left = session.secs; go('quiz'); }
       },
       redeem() {
-        const k = kid(); const r = S.remote.rewards.find((x) => x.id === d.id); if (!k || !r) return;
+        const k = kid(); const r = S.remote.rewards.find((x) => x.id === d.id); if (!k || !r) return; if (rewardUsed(k, r)) return toast('Hadiah ini sudah ditukar');
         if (xpAvail(k) < r.cost) return toast('XP belum cukup');
         if (view.confirmR !== r.id) { view.confirmR = r.id; return render(); }
         view.confirmR = null; queueOp('redeem', { id: uid(), kidId: k.id, rewardId: r.id, rewardName: r.name, cost: r.cost, at: Date.now() });
@@ -2388,18 +2528,19 @@
       delTask() { if (view.confirmT !== d.id) { view.confirmT = d.id; return render(); } view.confirmT = null; queueOp('deleteTask', { id: d.id }); toast('Tugas dihapus'); render(); },
       quickReward() { view.rf = { emoji: d.e, name: d.n, cost: Number(d.c), editId: null }; render(); },
       saveReward() {
-        const rf = view.rf; app.querySelectorAll('[data-rf]').forEach((el) => { rf[el.dataset.rf] = el.value; });
-        if (!String(rf.name).trim()) return toast('Nama hadiah belum diisi'); const cost = Math.max(10, Number(rf.cost) || 0);
-        queueOp('saveReward', { id: rf.editId || uid(), name: String(rf.name).trim(), emoji: String(rf.emoji || '🎁').trim() || '🎁', cost, active: true });
+        const rf = view.rf; app.querySelectorAll('[data-rf]').forEach((el) => { rf[el.dataset.rf] = el.value; }); rf.kids = [...app.querySelectorAll('[data-rk]')].filter((x) => x.checked).map((x) => x.dataset.rk);
+        if (!String(rf.name).trim()) return toast('Nama hadiah belum diisi'); const cost = Math.max(10, Number(rf.cost) || 0); const id = rf.editId || uid();
+        queueOp('saveReward', { id, name: String(rf.name).trim(), emoji: String(rf.emoji || '🎁').trim() || '🎁', cost, active: true });
+        const meta = Object.assign({}, S.cfg.rmeta || {}); meta[id] = { cat: rf.cat === 'lain' ? '' : rf.cat, kids: rf.kids, once: rf.once === '1' || rf.once === true }; S.cfg.rmeta = meta; pushCfg();
         toast(rf.editId ? 'Hadiah diperbarui' : 'Hadiah ditambahkan'); view.rf = null; render();
       },
-      editReward() { const r = S.remote.rewards.find((x) => x.id === d.id); if (!r) return; view.rf = { emoji: r.emoji, name: r.name, cost: r.cost, editId: r.id }; render(); },
+      editReward() { const r = S.remote.rewards.find((x) => x.id === d.id); if (!r) return; const m = rmeta(r); view.rf = { emoji: r.emoji, name: r.name, cost: r.cost, once: !!m.once, kids: (m.kids || []).slice(), cat: catOf(r), editId: r.id }; render(); },
       cancelReward() { view.rf = null; render(); },
       delReward() { if (view.confirmRw !== d.id) { view.confirmRw = d.id; return render(); } view.confirmRw = null; queueOp('deleteReward', { id: d.id }); toast('Hadiah dihapus'); render(); },
       approveRed() { queueOp('setRedemption', { id: d.id, status: 'disetujui' }); toast('Disetujui ✓'); render(); },
       rejectRed() { queueOp('setRedemption', { id: d.id, status: 'ditolak' }); toast('Ditolak, XP dikembalikan'); render(); },
       pinKey() { pinKey(d.v); },
-      ptab() { view.tab = d.v; view.sub = null; view.msub = null; render(); window.scrollTo(0, 0); },
+      ptab() { view.tab = d.v; view.sub = null; view.msub = null; view.rcat = null; view.rf = null; if (d.v === 'hadiah') seedRewards(); render(); window.scrollTo(0, 0); },
       pkid() { view.kidId = d.v; view.tf = null; render(); },
       goSync() { view.tab = 'aku'; view.sub = 'sync'; render(); window.scrollTo(0, 0); },
       psub() { view.sub = d.v; render(); window.scrollTo(0, 0); },
@@ -2424,6 +2565,7 @@
   });
   function keepDraft() { if (!view.draft) return; const n = document.getElementById('kname'); if (n) view.draft.name = n.value; const p = document.getElementById('kpack'); if (p) view.draft.packId = p.value; }
   function backFromSession() {
+    if (session.ret) { go('topik', session.ret); return; }
     const r = session.retry;
     if (r.type === 'topic') go('subject', { id: r.sid, g: r.g });
     else if (r.type === 'pack') go('packSubj', { s: r.sid });
@@ -2437,7 +2579,7 @@
     if (t.dataset.pdate) { const id = t.dataset.pdate; const dts = Object.assign({}, S.packDates); dts[id] = Object.assign({}, dts[id] || {}, { [t.dataset.k]: t.value || null }); queueOp('saveSettings', { key: 'packDates', value: dts }); toast('Tanggal disimpan'); return; }
     if (t.dataset.review) { const rv = Object.assign({}, S.reviewed, { [t.dataset.review]: t.checked }); queueOp('saveSettings', { key: 'reviewed', value: rv }); return; }
     if (t.dataset.tf) { readTaskForm(); if (t.tagName === 'SELECT') render(); return; }
-    if (t.dataset.jk) { t.parentElement.classList.toggle('on', t.checked); return; }
+    if (t.dataset.jk || t.dataset.rk) { t.parentElement.classList.toggle('on', t.checked); return; }
     if (t.id === 'importPack') {
       const f = t.files[0]; if (!f) return; const r = new FileReader();
       r.onload = () => { try { const p = JSON.parse(r.result);
