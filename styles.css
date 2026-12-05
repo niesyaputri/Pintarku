@@ -379,3 +379,68 @@ body.has-tabs #app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .bk-chips, .bk-ms { flex-wrap: wrap; overflow: visible; }
 .bk-chips .chip { min-width: 56px; min-height: 44px; font-size: 20px; font-weight: 900; justify-content: center; background: var(--card); box-shadow: var(--shadow); }
 .bk-chips .chip.on, .bk-ms .chip.on { background: var(--accent); color: #1E2350; }
+
+/* ---------- v1.8: TKA, Asah Otak, Jadwal Tes ---------- */
+.st { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-top: 3px; }
+.st-new { background: #F1EFF8; color: #5B5778; } .st-ok { background: #DDF6E8; color: #1F6B45; } .st-mid { background: #FFEBD2; color: #7A4A12; } .st-hid { background: #FCE4E4; color: #8C2F39; }
+.mini-ready { background: #fff; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.tryout { display: flex; gap: 12px; align-items: center; background: var(--ink); color: #fff; border-radius: 18px; padding: 14px; }
+.tryout .small { color: #D9D5F2; }
+.opts.fig { grid-template-columns: 1fr 1fr; }
+.opts.fig .opt { justify-content: center; flex-direction: column; gap: 4px; padding: 8px; }
+.opts.fig .opt svg { max-width: 100%; height: auto; }
+.opt.pick { border-color: var(--accent); background: #EEF2FF; }
+.chk-box { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; font-weight: 900; background: #fff; }
+.opt.pick .chk-box { background: var(--accent); border-color: var(--accent); }
+.bs-card { padding: 6px 14px; }
+.bs-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 16px; }
+.bs-row:last-child { border-bottom: 0; }
+.bs-row.ok { color: var(--good-ink); } .bs-row.no { color: var(--bad-ink); }
+.tf { min-width: 64px; min-height: 42px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 800; font-size: 14px; }
+.tf.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bacaan summary { font-weight: 900; cursor: pointer; }
+.bacaan-teks { white-space: pre-line; margin-top: 10px; font-size: 16px; line-height: 1.6; }
+.tka-table { border-collapse: collapse; margin: 6px auto; font-size: 15px; }
+.tka-table th, .tka-table td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+.tka-table th { background: #ECE8FF; }
+.picto { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.picto .pr { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.picto .pr b { width: 90px; flex: none; }
+.picto .pr span { font-size: 20px; letter-spacing: 2px; }
+.picto .half { display: inline-block; width: .6em; overflow: hidden; vertical-align: bottom; font-style: normal; }
+.picto .pk { font-size: 13px; font-weight: 800; color: var(--muted); }
+.fig-grid { display: grid; grid-template-columns: repeat(3, 70px); gap: 8px; justify-content: center; }
+.fig-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.mirror-bar { width: 6px; height: 70px; border-radius: 4px; background: repeating-linear-gradient(180deg, #8EA8FF 0 8px, #C9D6FF 8px 14px); }
+.sudoku { border-collapse: collapse; margin: 6px auto; }
+.sudoku td { width: 42px; height: 42px; border: 1px solid #C9C3EA; text-align: center; font-size: 22px; font-weight: 900; }
+.sudoku td.br { border-right: 3px solid var(--ink); } .sudoku tr td.bb, .sudoku td.bb { border-bottom: 3px solid var(--ink); }
+.sudoku td.ask { background: #FFEBD2; color: #7A4A12; }
+.datebox { width: 56px; flex: none; border-radius: 14px; text-align: center; padding: 6px 0; line-height: 1.1; display: flex; flex-direction: column; }
+.datebox small { font-size: 11px; font-weight: 900; color: #5E5A80; }
+.datebox b { font-size: 20px; font-weight: 900; }
+.jform { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.fl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 800; min-width: 0; }
+.fl input { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; height: 48px; border-radius: 14px; border: 2px solid var(--line); background: #fff; padding: 0 12px; font-size: 16px; font-weight: 700; color: var(--ink); }
+.fl input[type="date"] { line-height: 44px; text-align: left; }
+.fl input::-webkit-date-and-time-value { text-align: left; }
+.open-edit { border: 2px solid var(--accent); }
+.tr { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 700; color: var(--ink); min-height: 44px; }
+.tr .st { margin-top: 0; }
+.tr-head { font-size: 13px; font-weight: 900; color: var(--muted); padding: 12px 0 2px; }
+.ao-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; margin-top: 10px; }
+.ao-tiles div { border-radius: 12px; padding: 8px 2px; display: flex; flex-direction: column; }
+.ao-tiles b { font-size: 18px; } .ao-tiles span { font-size: 11px; font-weight: 800; }
+.seg { display: flex; gap: 4px; background: #ECE8FF; border-radius: 14px; padding: 4px; }
+.seg button { flex: 1; min-height: 40px; border-radius: 11px; font-weight: 800; font-size: 14px; color: #5B5778; }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(80,70,150,.12); }
+.sample-opts { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.sample-opts div { padding: 6px 10px; border-radius: 10px; background: #F6F4FF; }
+.sample-opts div.ok, .opts.fig div.ok { background: #DDF6E8; color: var(--good-ink); font-weight: 800; }
+.sample .opts.fig div { background: #F6F4FF; border-radius: 12px; padding: 6px; text-align: center; }
+.miss { border-top: 1px dashed var(--line); padding-top: 8px; }
+.up { color: var(--good-ink); font-size: 12px; } .down { color: var(--bad-ink); font-size: 12px; }
+.kb-q { min-width: 280px; } .kb-q.no { background: #FCE4E4; }
+.kb-typed { color: #3E4FB0; border-bottom: 3px solid #8EA8FF; padding: 0 6px; }
+.kb-wrong { display: flex; flex-wrap: wrap; gap: 6px; } .kb-wrong span { background: #FFF1E2; border-radius: 10px; padding: 4px 10px; font-size: 15px; }
+.tabbar button { min-width: 0; flex: 1; padding: 6px 4px; font-size: 11px; }
