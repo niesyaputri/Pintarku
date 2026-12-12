@@ -1677,6 +1677,467 @@
     ], 'en')
   );
 
+  // ---------- BANK SOAL TAMBAHAN v1.11: 1 topik baru per mapel per kelas (24 topik × 15 soal = 360 soal) ----------
+  MATH[1].push(
+    bankTopic("m1-ukur", "Panjang, berat & isi", "📏", { t: "Membandingkan benda", b: "Panjang ↔ pendek, berat ↔ ringan, banyak ↔ sedikit. Panjang diukur dengan penggaris atau jengkal, berat dengan timbangan. Sisi timbangan yang turun adalah yang lebih berat." }, [
+      ["Pensil lebih panjang daripada penghapus. Jadi penghapus lebih ... daripada pensil.", "pendek", ["panjang", "berat", "tinggi"], "Kebalikan dari lebih panjang adalah lebih pendek."],
+      ["Mana yang paling berat?", "gajah", ["kucing", "ayam", "kelinci"], "Gajah adalah hewan darat yang sangat berat."],
+      ["Ken lebih tinggi daripada Seira. Jadi Seira lebih ... daripada Ken.", "pendek", ["tinggi", "besar", "berat"], "Kalau Ken lebih tinggi, Seira lebih pendek."],
+      ["Gelas A berisi air penuh. Gelas B berisi air setengah. Gelas yang airnya lebih banyak adalah ...", "gelas A", ["gelas B", "sama banyak", "tidak ada"], "Gelas yang penuh berisi lebih banyak air."],
+      ["Alat untuk mengetahui berat badan adalah ...", "timbangan", ["penggaris", "jam", "gelas"], "Berat diukur dengan timbangan."],
+      ["Ken ingin tahu panjang bukunya. Alat yang tepat adalah ...", "penggaris", ["timbangan", "gelas", "jam dinding"], "Panjang diukur dengan penggaris."],
+      ["Meja panjangnya 5 jengkal. Kursi panjangnya 3 jengkal. Yang lebih panjang adalah ...", "meja", ["kursi", "sama panjang", "lantai"], "5 jengkal lebih banyak dari 3 jengkal."],
+      ["Pita merah panjangnya 8 kotak. Pita biru 5 kotak. Pita merah lebih panjang ... kotak.", "3", ["2", "13", "5"], "8 − 5 = 3."],
+      ["Benda yang paling ringan adalah ...", "bulu ayam", ["batu bata", "buku tebal", "semangka"], "Bulu ayam sangat ringan, bisa terbang tertiup angin."],
+      ["Ember berisi 10 gelas air. Panci berisi 6 gelas air. Yang isinya lebih sedikit adalah ...", "panci", ["ember", "sama banyak", "gelas"], "6 gelas lebih sedikit dari 10 gelas."],
+      ["Ken lebih tinggi dari Seira. Ayah lebih tinggi dari Ken. Siapa yang paling tinggi?", "Ayah", ["Ken", "Seira", "sama tinggi"], "Ayah lebih tinggi dari Ken, dan Ken lebih tinggi dari Seira."],
+      ["Jalan ke sekolah lebih jauh daripada jalan ke warung. Jadi jalan ke warung lebih ...", "dekat", ["jauh", "panjang", "tinggi"], "Kebalikan dari jauh adalah dekat."],
+      ["Tali A 7 jengkal, tali B 9 jengkal, tali C 4 jengkal. Tali yang paling pendek adalah ...", "tali C", ["tali A", "tali B", "sama panjang"], "4 jengkal adalah yang paling sedikit."],
+      ["Timbangan turun ke arah apel. Artinya apel lebih ... daripada jeruk.", "berat", ["ringan", "kecil", "pendek"], "Sisi timbangan yang turun adalah benda yang lebih berat."],
+      ["Botol diisi 4 gelas air. Teko diisi 7 gelas air. Teko berisi lebih banyak ... gelas.", "3", ["4", "11", "7"], "7 − 4 = 3."]
+    ])
+  );
+  MATH[2].push(
+    bankTopic("m2-piktogram", "Piktogram & data sederhana", "📊", { t: "Membaca data bergambar", b: "Piktogram adalah data yang disajikan dengan gambar. Lihat keterangannya dulu, misalnya 1 ⭐ = 2 buku. Hitung gambarnya, lalu kalikan dengan nilainya." }, [
+      ["Data buah kesukaan: apel 🍎🍎🍎, pisang 🍌🍌🍌🍌🍌, jeruk 🍊🍊. Buah yang paling banyak disukai adalah ...", "pisang", ["apel", "jeruk", "mangga"], "Pisang punya gambar paling banyak, yaitu 5."],
+      ["Data buah kesukaan: apel 🍎🍎🍎, pisang 🍌🍌🍌🍌🍌, jeruk 🍊🍊. Berapa anak yang suka apel?", "3", ["5", "2", "4"], "Ada 3 gambar apel."],
+      ["Data buah kesukaan: apel 🍎🍎🍎, pisang 🍌🍌🍌🍌🍌, jeruk 🍊🍊. Buah yang paling sedikit disukai adalah ...", "jeruk", ["apel", "pisang", "semangka"], "Jeruk hanya punya 2 gambar."],
+      ["Data buah kesukaan: pisang 🍌🍌🍌🍌🍌, jeruk 🍊🍊. Selisih anak yang suka pisang dan jeruk adalah ...", "3", ["2", "7", "5"], "5 − 2 = 3."],
+      ["Data buah kesukaan: apel 🍎🍎🍎, pisang 🍌🍌🍌🍌🍌, jeruk 🍊🍊. Jumlah semua anak yang ditanya adalah ...", "10", ["9", "8", "11"], "3 + 5 + 2 = 10."],
+      ["Keterangan: 1 ⭐ = 2 buku. Ken punya ⭐⭐⭐. Berapa buku Ken?", "6", ["3", "5", "8"], "3 bintang × 2 buku = 6 buku."],
+      ["Keterangan: 1 🌳 = 10 pohon. Di kebun ada 🌳🌳🌳🌳. Berapa pohonnya?", "40", ["4", "14", "30"], "4 gambar × 10 pohon = 40 pohon."],
+      ["Kelas 2A punya 12 anak laki-laki dan 15 anak perempuan. Pernyataan yang benar adalah ...", "perempuan lebih banyak 3 anak", ["laki-laki lebih banyak 3 anak", "perempuan lebih banyak 2 anak", "jumlahnya sama banyak"], "15 − 12 = 3, jadi perempuan lebih banyak 3 anak."],
+      ["Hewan peliharaan di kelas: kucing 8, ikan 5, burung 3. Hewan yang paling banyak dipelihara adalah ...", "kucing", ["ikan", "burung", "kelinci"], "8 adalah angka terbesar."],
+      ["Hewan peliharaan di kelas: kucing 8, ikan 5, burung 3. Jumlah kucing dan burung adalah ...", "11", ["13", "8", "5"], "8 + 3 = 11."],
+      ["Satu ikat turus berisi 5 garis. Ada 2 ikat turus dan 3 garis lagi. Nilainya adalah ...", "13", ["10", "23", "8"], "2 ikat = 10, ditambah 3 = 13."],
+      ["Data yang disajikan dengan gambar disebut ...", "piktogram", ["tabel angka", "kalender", "peta"], "Pikto artinya gambar."],
+      ["Seira membaca 4 halaman hari Senin, 6 halaman hari Selasa, dan 5 halaman hari Rabu. Hari paling banyak membaca adalah ...", "Selasa", ["Senin", "Rabu", "Kamis"], "6 halaman adalah yang paling banyak."],
+      ["Seira membaca 4 halaman hari Senin, 6 halaman hari Selasa, dan 5 halaman hari Rabu. Jumlah halaman yang dibaca adalah ...", "15", ["14", "16", "10"], "4 + 6 + 5 = 15."],
+      ["Keterangan: 1 🍪 = 5 kue. Ibu membuat 🍪🍪🍪🍪🍪🍪. Ada berapa kue?", "30", ["6", "11", "25"], "6 gambar × 5 kue = 30 kue."]
+    ])
+  );
+  MATH[3].push(
+    bankTopic("m3-satuan", "Satuan panjang, berat & isi", "⚖️", { t: "Satuan baku", b: "Panjang: 1 km = 1.000 m, 1 m = 100 cm. Berat: 1 kg = 1.000 g. Isi: 1 liter = 1.000 mL. Pilih satuan yang cocok: km untuk jarak jauh, cm untuk benda kecil." }, [
+      ["1 meter = ... cm", "100", ["10", "1.000", "50"], "1 m = 100 cm."],
+      ["1 kilogram = ... gram", "1.000", ["100", "10", "10.000"], "1 kg = 1.000 g."],
+      ["3 meter = ... cm", "300", ["30", "3.000", "103"], "3 × 100 cm = 300 cm."],
+      ["2 kg = ... gram", "2.000", ["200", "20", "2.200"], "2 × 1.000 g = 2.000 g."],
+      ["Satuan yang tepat untuk mengukur berat beras adalah ...", "kilogram", ["meter", "liter", "sentimeter"], "Berat diukur dengan kilogram atau gram."],
+      ["Satuan yang tepat untuk mengukur air di dalam botol adalah ...", "liter", ["kilogram", "meter", "gram"], "Isi (volume) cairan diukur dengan liter atau mililiter."],
+      ["Panjang pensil yang paling masuk akal adalah ...", "15 cm", ["15 m", "15 km", "150 m"], "Pensil kira-kira sepanjang satu jengkal, sekitar 15 cm."],
+      ["Berat seekor kucing yang paling masuk akal adalah ...", "4 kg", ["4 g", "400 kg", "40 kg"], "Kucing rumah biasanya beratnya 3–5 kg."],
+      ["Ken punya tali 250 cm. Ia memotong 80 cm. Sisa talinya ... cm", "170", ["180", "330", "160"], "250 − 80 = 170 cm."],
+      ["Ibu membeli 2 kg gula dan 500 gram garam. Berat semuanya ... gram", "2.500", ["2.005", "700", "2.050"], "2 kg = 2.000 g, lalu 2.000 + 500 = 2.500 g."],
+      ["1 liter = ... mililiter", "1.000", ["100", "10", "500"], "1 L = 1.000 mL."],
+      ["Seira minum 4 gelas air. Setiap gelas berisi 250 mL. Semuanya ... mL", "1.000", ["900", "1.250", "800"], "4 × 250 mL = 1.000 mL, sama dengan 1 liter."],
+      ["Jarak rumah ke kota lain sebaiknya diukur dengan satuan ...", "kilometer", ["sentimeter", "gram", "liter"], "Jarak yang jauh diukur dengan kilometer."],
+      ["1 km = ... m", "1.000", ["100", "10", "10.000"], "1 km = 1.000 m."],
+      ["Mana yang paling berat: 1 kg kapas, 800 g besi, atau 900 g pasir?", "1 kg kapas", ["800 g besi", "900 g pasir", "semuanya sama"], "1 kg = 1.000 g, lebih berat dari 900 g dan 800 g."]
+    ])
+  );
+  MATH[4].push(
+    bankTopic("m4-ribuan", "Bilangan ribuan & nilai tempat", "🔢", { t: "Nilai tempat sampai ribuan", b: "Pada 4.326: angka 4 = ribuan (4.000), 3 = ratusan (300), 2 = puluhan (20), 6 = satuan (6). Bentuk panjang: 4.000 + 300 + 20 + 6." }, [
+      ["Nilai tempat angka 7 pada 7.358 adalah ...", "ribuan", ["ratusan", "puluhan", "satuan"], "Angka 7 berada di tempat ribuan."],
+      ["Nilai angka 3 pada 4.326 adalah ...", "300", ["3", "30", "3.000"], "Angka 3 di tempat ratusan, nilainya 300."],
+      ["Bilangan 5.042 dibaca ...", "lima ribu empat puluh dua", ["lima ribu empat ratus dua", "lima ratus empat puluh dua", "lima ribu dua puluh empat"], "5 ribuan, 0 ratusan, 4 puluhan, 2 satuan."],
+      ["Enam ribu tiga ratus delapan ditulis ...", "6.308", ["6.380", "6.038", "63.008"], "6 ribuan, 3 ratusan, 0 puluhan, 8 satuan = 6.308."],
+      ["Bentuk panjang 8.215 adalah ...", "8.000 + 200 + 10 + 5", ["800 + 200 + 10 + 5", "8.000 + 20 + 10 + 5", "8.000 + 200 + 1 + 5"], "8 ribuan + 2 ratusan + 1 puluhan + 5 satuan."],
+      ["Bilangan terbesar dari 4.567, 4.675, 4.576, dan 4.657 adalah ...", "4.675", ["4.567", "4.576", "4.657"], "Ribuan sama, lalu bandingkan ratusan: 6 paling besar. Lalu puluhan: 7 lebih besar dari 5."],
+      ["Urutan dari yang terkecil adalah ...", "3.089, 3.809, 3.890", ["3.809, 3.089, 3.890", "3.890, 3.809, 3.089", "3.089, 3.890, 3.809"], "Bandingkan ratusan: 0 < 8, lalu puluhan: 0 < 9."],
+      ["Bilangan genap di bawah ini adalah ...", "2.468", ["1.357", "2.465", "3.579"], "Bilangan genap berakhiran 0, 2, 4, 6, atau 8."],
+      ["Bilangan 1.000 lebih banyak dari 6.250 adalah ...", "7.250", ["6.350", "6.260", "16.250"], "6.250 + 1.000 = 7.250."],
+      ["2.999 + 1 = ...", "3.000", ["2.000", "3.999", "2.910"], "Satu lebih banyak dari 2.999 adalah 3.000."],
+      ["Pada bilangan 9.090, angka 9 yang paling depan bernilai ...", "9.000", ["900", "90", "9"], "Angka 9 paling depan berada di tempat ribuan."],
+      ["Bilangan yang terdiri dari 4 ribuan, 0 ratusan, 7 puluhan, dan 2 satuan adalah ...", "4.072", ["4.702", "472", "4.027"], "4.000 + 0 + 70 + 2 = 4.072."],
+      ["Pembulatan 3.682 ke ribuan terdekat adalah ...", "4.000", ["3.000", "3.700", "3.600"], "Angka ratusannya 6 (5 atau lebih), jadi dibulatkan ke atas."],
+      ["5.000 + 400 + 60 + 1 = ...", "5.461", ["5.416", "5.641", "5.061"], "5 ribuan, 4 ratusan, 6 puluhan, 1 satuan."],
+      ["Seira menabung Rp4.500 dan Ken Rp5.400. Pernyataan yang benar adalah ...", "uang Ken lebih banyak Rp900", ["uang Seira lebih banyak Rp900", "uang Ken lebih banyak Rp1.100", "uang mereka sama banyak"], "5.400 − 4.500 = 900."]
+    ])
+  );
+  MATH[5].push(
+    bankTopic("m5-luas", "Luas segitiga, jajargenjang & trapesium", "🔺", { t: "Rumus luas", b: "Segitiga = ½ × alas × tinggi. Jajargenjang = alas × tinggi. Trapesium = ½ × (jumlah sisi sejajar) × tinggi. Layang-layang dan belah ketupat = ½ × diagonal 1 × diagonal 2." }, [
+      ["Rumus luas segitiga adalah ...", "½ × alas × tinggi", ["alas × tinggi", "sisi × sisi", "2 × (p + l)"], "Segitiga adalah setengah dari jajargenjang atau persegi panjang."],
+      ["Segitiga beralas 10 cm dan tinggi 6 cm. Luasnya ... cm²", "30", ["60", "16", "32"], "½ × 10 × 6 = 30 cm²."],
+      ["Jajargenjang beralas 12 cm dan tinggi 5 cm. Luasnya ... cm²", "60", ["30", "17", "34"], "12 × 5 = 60 cm²."],
+      ["Trapesium punya sisi sejajar 8 cm dan 12 cm, tingginya 5 cm. Luasnya ... cm²", "50", ["100", "25", "60"], "½ × (8 + 12) × 5 = ½ × 20 × 5 = 50 cm²."],
+      ["Layang-layang punya diagonal 10 cm dan 16 cm. Luasnya ... cm²", "80", ["160", "26", "52"], "½ × 10 × 16 = 80 cm²."],
+      ["Belah ketupat punya diagonal 6 cm dan 8 cm. Luasnya ... cm²", "24", ["48", "14", "28"], "½ × 6 × 8 = 24 cm²."],
+      ["Luas segitiga 40 cm² dan alasnya 10 cm. Tingginya ... cm", "8", ["4", "20", "30"], "Tinggi = 2 × luas : alas = 80 : 10 = 8 cm."],
+      ["Luas jajargenjang 72 cm² dan alasnya 9 cm. Tingginya ... cm", "8", ["9", "63", "81"], "Tinggi = luas : alas = 72 : 9 = 8 cm."],
+      ["Taman berbentuk segitiga beralas 20 m dan tinggi 15 m. Luasnya ... m²", "150", ["300", "35", "175"], "½ × 20 × 15 = 150 m²."],
+      ["Ken memotong kertas berbentuk trapesium. Sisi sejajarnya 6 cm dan 10 cm, tingginya 4 cm. Luasnya adalah ...", "32 cm²", ["64 cm²", "40 cm²", "20 cm²"], "½ × (6 + 10) × 4 = 32 cm²."],
+      ["Bangun datar yang luasnya dihitung dengan alas × tinggi adalah ...", "jajargenjang", ["segitiga", "trapesium", "lingkaran"], "Luas jajargenjang = alas × tinggi."],
+      ["Persegi panjang 8 cm × 6 cm dipotong pada diagonalnya menjadi 2 segitiga. Luas satu segitiga ... cm²", "24", ["48", "14", "12"], "Luas persegi panjang 48 cm², dibagi 2 = 24 cm²."],
+      ["Segitiga siku-siku punya sisi tegak 9 cm dan 12 cm. Luasnya ... cm²", "54", ["108", "21", "42"], "Kedua sisi tegak menjadi alas dan tinggi: ½ × 9 × 12 = 54 cm²."],
+      ["Lahan trapesium bersisi sejajar 5 m dan 7 m, tinggi 4 m, ditanami rumput seharga Rp20.000 per m². Biayanya ...", "Rp480.000", ["Rp960.000", "Rp240.000", "Rp320.000"], "Luas = ½ × 12 × 4 = 24 m². Biaya = 24 × Rp20.000 = Rp480.000."],
+      ["Satuan luas yang tepat untuk lantai kelas adalah ...", "m²", ["m", "m³", "kg"], "Luas memakai satuan persegi, misalnya m²."]
+    ])
+  );
+  MATH[6].push(
+    bankTopic("m6-peluang", "Peluang & diagram lingkaran", "🎲", { t: "Pasti, mungkin, mustahil", b: "Peluang = banyak kejadian yang diharapkan : banyak semua kemungkinan. Dadu punya 6 sisi, jadi peluang muncul angka 3 = 1/6. Diagram lingkaran: satu lingkaran penuh = 100% = 360°." }, [
+      ["Matahari terbit dari timur besok pagi. Kejadian ini termasuk ...", "pasti", ["mustahil", "mungkin", "jarang terjadi"], "Matahari selalu terbit dari timur."],
+      ["Ayam bertelur emas. Kejadian ini termasuk ...", "mustahil", ["pasti", "mungkin", "sering"], "Kejadian itu tidak mungkin terjadi di dunia nyata."],
+      ["Besok turun hujan. Kejadian ini termasuk ...", "mungkin", ["pasti", "mustahil", "tidak pernah"], "Hujan bisa terjadi dan bisa juga tidak."],
+      ["Sebuah dadu dilempar. Banyak angka yang mungkin muncul adalah ...", "6", ["1", "2", "12"], "Dadu punya 6 sisi: 1, 2, 3, 4, 5, 6."],
+      ["Sebuah uang logam dilempar sekali. Peluang muncul gambar adalah ...", "1/2", ["1/4", "1/6", "1"], "Ada 2 kemungkinan (angka atau gambar), 1 di antaranya gambar."],
+      ["Sebuah dadu dilempar sekali. Peluang muncul angka 3 adalah ...", "1/6", ["1/3", "1/2", "3/6"], "Hanya ada 1 sisi angka 3 dari 6 sisi."],
+      ["Sebuah dadu dilempar sekali. Peluang muncul angka genap adalah ...", "1/2", ["1/6", "1/3", "2/3"], "Angka genap: 2, 4, 6 = 3 dari 6 = 1/2."],
+      ["Kantong berisi 3 kelereng merah dan 1 kelereng biru. Diambil satu tanpa melihat. Warna yang lebih mungkin terambil adalah ...", "merah", ["biru", "sama besar", "hijau"], "Kelereng merah lebih banyak."],
+      ["Kantong berisi 2 kelereng merah, 3 kuning, dan 5 hijau. Peluang terambil kelereng hijau adalah ...", "1/2", ["1/5", "3/10", "1/3"], "5 dari 10 kelereng = 5/10 = 1/2."],
+      ["Diagram lingkaran: sepak bola 50%, badminton 25%, renang 25%. Ada 40 anak. Yang suka sepak bola ada ... anak", "20", ["10", "25", "40"], "50% × 40 = 20 anak."],
+      ["Diagram lingkaran: sepak bola 50%, badminton 25%, renang 25%. Ada 40 anak. Yang suka renang ada ... anak", "10", ["25", "20", "15"], "25% × 40 = 10 anak."],
+      ["Satu lingkaran penuh pada diagram lingkaran sama dengan ... derajat", "360", ["180", "90", "100"], "Satu putaran penuh = 360°."],
+      ["Bagian 1/4 lingkaran sama dengan ... derajat", "90", ["45", "180", "25"], "1/4 × 360° = 90°."],
+      ["Dari 30 siswa, 1/3 suka Matematika. Banyak siswa yang suka Matematika adalah ...", "10", ["3", "15", "20"], "1/3 × 30 = 10 siswa."],
+      ["Ken memutar roda yang dibagi 4 bagian sama besar: merah, biru, hijau, kuning. Peluang jarum berhenti di merah adalah ...", "1/4", ["1/2", "1/3", "3/4"], "1 bagian merah dari 4 bagian."]
+    ])
+  );
+
+  BINDO[1].push(
+    bankTopic("b1-huruf", "Huruf vokal & konsonan", "🔤", { t: "Mengenal huruf", b: "Abjad kita punya 26 huruf. Huruf vokal ada 5: a, i, u, e, o. Huruf lainnya disebut konsonan, misalnya b, k, m, s." }, [
+      ["Kelompok huruf vokal adalah ...", "a, i, u, e, o", ["b, c, d, f, g", "a, b, c, d, e", "k, l, m, n, o"], "Ada 5 huruf vokal: a, i, u, e, o."],
+      ["Huruf vokal pada kata “buku” adalah ...", "u", ["b", "k", "a"], "Bu-ku: huruf vokalnya u."],
+      ["Huruf pertama kata “sapi” adalah ...", "s", ["a", "p", "i"], "S-a-p-i, huruf pertamanya s."],
+      ["Huruf terakhir kata “meja” adalah ...", "a", ["m", "e", "j"], "M-e-j-a, huruf terakhirnya a."],
+      ["Kata yang diawali huruf b adalah ...", "bola", ["topi", "kuda", "rusa"], "Bola diawali huruf b."],
+      ["Kata “ikan” terdiri dari ... huruf", "4", ["3", "5", "2"], "I-k-a-n = 4 huruf."],
+      ["Lengkapi kata untuk 🌸: b _ n g a. Huruf yang hilang adalah ...", "u", ["a", "i", "o"], "Kata yang benar adalah bunga."],
+      ["Lengkapi kata untuk 🐱: k _ c i n g. Huruf yang hilang adalah ...", "u", ["a", "e", "o"], "Kata yang benar adalah kucing."],
+      ["Huruf konsonan di bawah ini adalah ...", "m", ["a", "i", "o"], "a, i, dan o adalah huruf vokal. m adalah konsonan."],
+      ["Kata “roti” punya ... huruf vokal", "2", ["1", "3", "4"], "Huruf vokalnya o dan i."],
+      ["Kata yang diawali huruf vokal adalah ...", "apel", ["jeruk", "nanas", "salak"], "Apel diawali huruf a, huruf vokal."],
+      ["Huruf sesudah d dalam abjad adalah ...", "e", ["c", "f", "b"], "a, b, c, d, e."],
+      ["Jumlah huruf dalam abjad adalah ...", "26", ["24", "25", "28"], "Abjad dari a sampai z berjumlah 26 huruf."],
+      ["Huruf sebelum m dalam abjad adalah ...", "l", ["n", "k", "o"], "k, l, m, n."],
+      ["Kata “mata” jika huruf m diganti k menjadi ...", "kata", ["kaki", "kota", "mati"], "m-a-t-a menjadi k-a-t-a."]
+    ])
+  );
+  BINDO[2].push(
+    bankTopic("b2-benda", "Kata benda", "🧸", { t: "Nama orang, benda, hewan & tempat", b: "Kata benda adalah kata yang menyebut nama orang, benda, hewan, tumbuhan, atau tempat. Contoh: guru, meja, kucing, pasar. Nama orang, kota, dan hari diawali huruf kapital." }, [
+      ["Kata benda di bawah ini adalah ...", "meja", ["berlari", "cantik", "makan"], "Meja adalah nama benda."],
+      ["“Ken membaca buku.” Kata benda yang menunjukkan barang adalah ...", "buku", ["membaca", "sedang", "dengan"], "Buku adalah nama barang. Membaca adalah kata kerja."],
+      ["Kata yang menunjukkan nama tempat adalah ...", "pasar", ["sapu", "guru", "lari"], "Pasar adalah tempat orang berjual beli."],
+      ["Kata yang menunjukkan pekerjaan orang adalah ...", "dokter", ["rumah", "pensil", "tidur"], "Dokter adalah orang yang mengobati orang sakit."],
+      ["Nama hewan termasuk kata benda. Contohnya ...", "kambing", ["melompat", "gemuk", "lucu"], "Kambing adalah nama hewan."],
+      ["Nama orang ditulis dengan huruf awal ...", "kapital", ["kecil", "miring", "angka"], "Contoh: Seira, Ken."],
+      ["Penulisan nama kota yang benar adalah ...", "Bandung", ["bandung", "BAndung", "bandunG"], "Nama kota diawali huruf kapital."],
+      ["Kata benda yang ada di dapur adalah ...", "panci", ["kasur", "papan tulis", "sepatu roda"], "Panci dipakai untuk memasak di dapur."],
+      ["“Seira memakai topi merah.” Kata benda yang menunjukkan barang adalah ...", "topi", ["memakai", "merah", "itu"], "Topi adalah nama barang. Merah adalah kata sifat."],
+      ["Kata benda untuk alat menulis adalah ...", "pensil", ["piring", "bantal", "sendok"], "Kita menulis dengan pensil."],
+      ["Kata “sekolah” termasuk nama ...", "tempat", ["orang", "hewan", "perbuatan"], "Sekolah adalah tempat belajar."],
+      ["Kata yang bukan kata benda adalah ...", "melompat", ["kursi", "kucing", "sepeda"], "Melompat adalah kata kerja."],
+      ["Nama hari ditulis dengan huruf awal kapital. Penulisan yang benar adalah ...", "Senin", ["senin", "sENIN", "seNin"], "Nama hari diawali huruf kapital: Senin."],
+      ["Kata benda yang ada di kelas adalah ...", "papan tulis", ["kompor", "tempat tidur", "cangkul"], "Papan tulis ada di kelas."],
+      ["Kunci biasanya berpasangan dengan ...", "gembok", ["menulis", "bersih", "tidur"], "Kunci dipakai untuk membuka gembok."]
+    ])
+  );
+  BINDO[3].push(
+    bankTopic("b3-depan", "Kata depan di, ke, dari", "📍", { t: "Di, ke, dari", b: "Di = tempat berada, ke = arah tujuan, dari = asal. Kata depan ditulis terpisah: di rumah, ke pasar, dari sekolah. Awalan di- pada kata kerja ditulis serangkai: dimakan, ditulis." }, [
+      ["Kata depan untuk tempat berada adalah ...", "di", ["ke", "dari", "dan"], "Contoh: Ken ada di kelas."],
+      ["Kata depan untuk arah tujuan adalah ...", "ke", ["di", "dari", "oleh"], "Contoh: Seira pergi ke pasar."],
+      ["Kata depan untuk asal adalah ...", "dari", ["ke", "di", "untuk"], "Contoh: Ayah pulang dari kantor."],
+      ["Penulisan kata depan yang benar adalah ...", "di rumah", ["dirumah", "di-rumah", "Di Rumah"], "Di sebelum tempat ditulis terpisah."],
+      ["Penulisan awalan di- yang benar adalah ...", "dimakan", ["di makan", "di-makan", "di Makan"], "Di- sebelum kata kerja adalah awalan, ditulis serangkai."],
+      ["“Ken pergi ... sekolah naik sepeda.” Kata yang tepat adalah ...", "ke", ["di", "dari", "pada"], "Sekolah adalah tujuan Ken."],
+      ["“Seira baru pulang ... pasar.” Kata yang tepat adalah ...", "dari", ["ke", "di", "pada"], "Pasar adalah tempat asal Seira."],
+      ["“Buku itu ada ... atas meja.” Kata yang tepat adalah ...", "di", ["ke", "dari", "untuk"], "Menunjukkan tempat buku berada."],
+      ["Kalimat dengan kata depan “di” yang benar adalah ...", "Adik bermain di taman.", ["Adik bermain ditaman.", "Adik bermain di-taman.", "Adik bermain Di taman."], "Taman adalah tempat, jadi di ditulis terpisah."],
+      ["Kalimat dengan awalan “di-” yang benar adalah ...", "Surat itu ditulis Ayah.", ["Surat itu di tulis Ayah.", "Surat itu di-tulis Ayah.", "Surat itu ditulisAyah."], "Ditulis adalah kata kerja, jadi di- ditulis serangkai."],
+      ["Penulisan “ke” sebelum tempat yang benar adalah ...", "ke kantin", ["kekantin", "ke-kantin", "Kekantin"], "Ke sebelum tempat ditulis terpisah."],
+      ["“Di” pada kata “dipukul” adalah ...", "awalan, ditulis serangkai", ["kata depan, ditulis terpisah", "kata depan, ditulis serangkai", "awalan, ditulis terpisah"], "Pukul adalah kata kerja, jadi di- adalah awalan."],
+      ["Jika sesudah “di” ada nama tempat, maka “di” ditulis ...", "terpisah", ["serangkai", "dengan tanda hubung", "dengan huruf kapital"], "Contoh: di sekolah, di kebun."],
+      ["“Kakek datang ... Surabaya kemarin.” Kata yang tepat adalah ...", "dari", ["ke", "di", "pada"], "Surabaya adalah tempat asal Kakek."],
+      ["Penulisan yang salah adalah ...", "kemana", ["ke mana", "di mana", "dari mana"], "Yang benar ditulis terpisah: ke mana."]
+    ])
+  );
+  BINDO[4].push(
+    bankTopic("b4-unsur", "Unsur cerita: tokoh, latar, amanat", "🎭", { t: "Bagian-bagian cerita", b: "Tokoh = pelaku cerita. Latar = tempat, waktu, dan suasana. Alur = urutan kejadian. Amanat = pesan dari cerita. Watak tokoh terlihat dari ucapan dan perbuatannya." }, [
+      ["Pelaku dalam cerita disebut ...", "tokoh", ["latar", "amanat", "alur"], "Tokoh adalah orang, hewan, atau benda yang berperan dalam cerita."],
+      ["Tempat, waktu, dan suasana dalam cerita disebut ...", "latar", ["tokoh", "amanat", "judul"], "Latar menjawab di mana, kapan, dan bagaimana suasananya."],
+      ["Pesan yang ingin disampaikan pengarang disebut ...", "amanat", ["latar", "tokoh", "alur"], "Amanat adalah pelajaran dari cerita."],
+      ["Rangkaian peristiwa dalam cerita disebut ...", "alur", ["latar", "tokoh", "watak"], "Alur adalah urutan kejadian dari awal sampai akhir."],
+      ["Tokoh yang berwatak baik disebut tokoh ...", "protagonis", ["antagonis", "figuran", "pengarang"], "Protagonis biasanya tokoh utama yang baik."],
+      ["Tokoh yang berwatak jahat atau menentang tokoh utama disebut ...", "antagonis", ["protagonis", "pencerita", "pembaca"], "Antagonis menjadi lawan tokoh utama."],
+      ["“Pagi itu di tepi sungai, Kancil sedang minum.” Latar tempatnya adalah ...", "tepi sungai", ["pagi itu", "Kancil", "sedang minum"], "Di mana? Di tepi sungai."],
+      ["“Pagi itu di tepi sungai, Kancil sedang minum.” Latar waktunya adalah ...", "pagi", ["tepi sungai", "malam", "siang"], "Kapan? Pagi itu."],
+      ["Ken selalu menolong temannya yang kesulitan. Watak Ken adalah ...", "suka menolong", ["sombong", "pemalas", "pemarah"], "Watak terlihat dari perbuatan tokoh."],
+      ["Malin Kundang durhaka kepada ibunya. Amanat cerita ini adalah ...", "jangan durhaka kepada orang tua", ["rajinlah menabung", "jangan takut gelap", "seringlah berolahraga"], "Malin Kundang dikutuk karena tidak mengakui ibunya."],
+      ["“Suasana kelas sunyi saat ujian.” Kalimat ini menunjukkan latar ...", "suasana", ["tokoh", "amanat", "alur"], "Sunyi menggambarkan suasana."],
+      ["Bagian cerita ketika masalah mencapai puncaknya disebut ...", "klimaks", ["pengenalan", "penyelesaian", "judul"], "Klimaks adalah puncak masalah sebelum penyelesaian."],
+      ["Cerita fiksi adalah cerita yang ...", "dikarang atau dikhayalkan pengarang", ["pasti terjadi sungguhan", "berisi data penelitian", "berisi resep masakan"], "Fiksi adalah cerita rekaan."],
+      ["Seira membaca cerita tentang semut yang rajin menyimpan makanan sebelum musim hujan. Amanatnya adalah ...", "bersiaplah sebelum masa sulit", ["bermainlah sepanjang hari", "jangan berteman", "makanlah yang banyak"], "Semut bersiap, jadi tidak kelaparan saat musim sulit."],
+      ["Watak tokoh dapat diketahui dari ...", "ucapan, perbuatan, dan pikirannya", ["judul cerita saja", "nama pengarang", "jumlah halaman"], "Perhatikan apa yang tokoh katakan dan lakukan."]
+    ])
+  );
+  BINDO[5].push(
+    bankTopic("b5-fakta", "Fakta & opini", "🧐", { t: "Fakta atau pendapat?", b: "Fakta = sesuai kenyataan dan bisa dibuktikan, sering memakai angka, tanggal, atau tempat. Opini = pendapat seseorang, sering memakai kata menurut saya, sebaiknya, paling, indah, enak." }, [
+      ["Fakta adalah ...", "pernyataan yang sesuai kenyataan dan dapat dibuktikan", ["pendapat pribadi seseorang", "cerita khayalan pengarang", "perintah kepada orang lain"], "Fakta bisa dicek kebenarannya."],
+      ["Opini adalah ...", "pendapat seseorang yang belum tentu benar", ["kejadian yang pasti terbukti", "data dari hasil penelitian", "angka dari hasil hitungan"], "Setiap orang bisa punya opini berbeda."],
+      ["Kalimat fakta adalah ...", "Indonesia merdeka pada 17 Agustus 1945.", ["Nasi goreng adalah makanan paling enak.", "Pemandangan di Bali sangat indah.", "Kucing lebih lucu daripada anjing."], "Tanggal kemerdekaan dapat dibuktikan dari sejarah."],
+      ["Kalimat opini adalah ...", "Film itu sangat seru dan menyenangkan.", ["Film itu diputar pukul 19.00.", "Film itu berdurasi 90 menit.", "Film itu tayang hari Sabtu."], "Seru dan menyenangkan adalah pendapat."],
+      ["Kata yang sering menandai opini adalah ...", "menurut saya", ["pada tahun", "sebanyak", "terletak di"], "Menurut saya menunjukkan pendapat pribadi."],
+      ["“Puncak adalah tempat liburan yang paling menyenangkan.” Kalimat ini termasuk ...", "opini", ["fakta", "data", "definisi"], "Kata paling menyenangkan adalah pendapat."],
+      ["“Gunung Semeru terletak di Jawa Timur.” Kalimat ini termasuk ...", "fakta", ["opini", "pendapat", "harapan"], "Letak gunung dapat dibuktikan di peta."],
+      ["“Sebanyak 30 siswa mengikuti lomba.” Kalimat ini termasuk ...", "fakta", ["opini", "saran", "khayalan"], "Jumlah siswa dapat dihitung."],
+      ["“Sebaiknya kita berangkat lebih pagi.” Kalimat ini termasuk ...", "opini", ["fakta", "data", "berita"], "Kata sebaiknya menunjukkan saran atau pendapat."],
+      ["Ciri kalimat fakta adalah ...", "didukung data, waktu, atau tempat yang jelas", ["memakai kata sebaiknya", "berisi perasaan penulis", "belum bisa dibuktikan"], "Fakta punya bukti yang jelas."],
+      ["“Air mendidih pada suhu 100 °C di permukaan laut.” Kalimat ini termasuk ...", "fakta", ["opini", "pendapat", "dugaan"], "Ini dapat dibuktikan dengan percobaan."],
+      ["Ken berkata, “Menurutku, pelajaran IPAS paling menarik.” Kalimat Ken adalah ...", "opini", ["fakta", "data", "berita"], "Ken menyampaikan pendapatnya sendiri."],
+      ["Penulis teks berita harus mengutamakan ...", "fakta", ["opini pribadi", "khayalan", "pantun"], "Berita menyampaikan kejadian yang sebenarnya."],
+      ["“Bunga mawar memiliki duri pada batangnya.” Kalimat ini termasuk ...", "fakta", ["opini", "harapan", "ajakan"], "Duri mawar dapat dilihat langsung."],
+      ["“Masakan Ibu adalah yang paling lezat di dunia.” Kalimat ini termasuk ...", "opini", ["fakta", "definisi", "data"], "Lezat adalah rasa menurut seseorang."]
+    ])
+  );
+  BINDO[6].push(
+    bankTopic("b6-majas", "Majas (gaya bahasa)", "🎨", { t: "Bahasa yang indah", b: "Personifikasi: benda mati seolah hidup (angin berbisik). Hiperbola: melebih-lebihkan (tangisnya membanjiri rumah). Simile: membandingkan dengan seperti/bagai. Metafora: perbandingan langsung (dia bintang kelas). Litotes: merendahkan diri." }, [
+      ["Majas yang membuat benda mati seolah-olah hidup disebut ...", "personifikasi", ["hiperbola", "metafora", "litotes"], "Benda mati diberi sifat seperti manusia."],
+      ["“Angin berbisik di telingaku.” Majas dalam kalimat ini adalah ...", "personifikasi", ["hiperbola", "simile", "litotes"], "Angin seolah bisa berbisik seperti manusia."],
+      ["“Suaranya menggelegar membelah langit.” Majas dalam kalimat ini adalah ...", "hiperbola", ["personifikasi", "litotes", "simile"], "Suara tidak mungkin membelah langit, ini dilebih-lebihkan."],
+      ["Majas yang melebih-lebihkan sesuatu disebut ...", "hiperbola", ["litotes", "personifikasi", "simile"], "Hiperbola artinya berlebihan."],
+      ["“Wajahnya bagai bulan purnama.” Majas dalam kalimat ini adalah ...", "simile", ["metafora", "hiperbola", "litotes"], "Ada kata pembanding bagai."],
+      ["“Ken adalah bintang kelas.” Majas dalam kalimat ini adalah ...", "metafora", ["simile", "personifikasi", "hiperbola"], "Ken dibandingkan langsung dengan bintang, tanpa kata seperti."],
+      ["Majas yang merendahkan diri disebut ...", "litotes", ["hiperbola", "metafora", "simile"], "Litotes mengecilkan kenyataan untuk merendah."],
+      ["“Silakan mampir ke gubuk kami,” kata Pak Budi tentang rumahnya yang besar. Majas ini adalah ...", "litotes", ["hiperbola", "personifikasi", "simile"], "Rumah besar disebut gubuk untuk merendah."],
+      ["“Air matanya mengalir menjadi sungai.” Majas dalam kalimat ini adalah ...", "hiperbola", ["litotes", "simile", "personifikasi"], "Air mata tidak mungkin menjadi sungai."],
+      ["Kata pembanding pada majas simile adalah ...", "seperti, bagai, bak", ["dan, atau, tetapi", "di, ke, dari", "sangat, amat, sekali"], "Simile memakai kata seperti, bagai, bak, laksana."],
+      ["“Matahari tersenyum menyambut pagi.” Majas dalam kalimat ini adalah ...", "personifikasi", ["litotes", "metafora", "simile"], "Matahari seolah bisa tersenyum."],
+      ["“Dia bekerja keras seperti kuda.” Majas dalam kalimat ini adalah ...", "simile", ["litotes", "personifikasi", "hiperbola"], "Ada kata pembanding seperti."],
+      ["“Seira adalah tangan kanan ibunya di dapur.” Ungkapan tangan kanan artinya ...", "orang kepercayaan", ["tangan yang sakit", "orang yang kidal", "tangan yang paling kuat"], "Tangan kanan berarti orang yang dipercaya membantu."],
+      ["Majas paling sering dipakai dalam ...", "puisi", ["tabel data", "resep obat", "daftar hadir"], "Puisi memakai bahasa yang indah."],
+      ["“Pohon kelapa melambai-lambai di tepi pantai.” Majas dalam kalimat ini adalah ...", "personifikasi", ["hiperbola", "litotes", "simile"], "Pohon seolah bisa melambai seperti manusia."]
+    ])
+  );
+
+  IPAS[1].push(
+    bankTopic("i1-tanam", "Tumbuhan di sekitarku", "🌻", { t: "Bagian tumbuhan", b: "Akar menyerap air, batang menegakkan tumbuhan, daun yang hijau membuat makanan. Tumbuhan butuh air, cahaya matahari, dan udara. Ada yang kita makan akarnya (wortel), daunnya (bayam), atau buahnya (mangga)." }, [
+      ["Bagian tumbuhan yang menyerap air dari tanah adalah ...", "akar", ["daun", "bunga", "buah"], "Akar ada di dalam tanah dan menyerap air."],
+      ["Agar tumbuh subur, tumbuhan membutuhkan ...", "air, cahaya matahari, dan udara", ["permen dan susu", "tempat gelap dan dingin", "plastik dan kertas"], "Tanpa air dan cahaya, tumbuhan layu."],
+      ["Bagian tumbuhan yang biasanya berwarna hijau adalah ...", "daun", ["akar", "biji", "bunga"], "Daun berwarna hijau."],
+      ["Wortel yang kita makan adalah bagian ...", "akar", ["daun", "bunga", "batang"], "Wortel tumbuh di dalam tanah, itu akarnya."],
+      ["Bayam yang kita makan adalah bagian ...", "daun", ["akar", "buah", "biji"], "Kita memasak daun bayam."],
+      ["Mangga yang kita makan adalah bagian ...", "buah", ["akar", "daun", "batang"], "Mangga adalah buah dari pohon mangga."],
+      ["Tumbuhan yang hidup di air adalah ...", "teratai", ["kaktus", "jagung", "mangga"], "Teratai mengapung di kolam."],
+      ["Tumbuhan yang tahan hidup di tempat kering adalah ...", "kaktus", ["teratai", "eceng gondok", "kangkung air"], "Kaktus menyimpan air di batangnya."],
+      ["Cara merawat tanaman adalah ...", "menyiramnya dengan air", ["mencabut daunnya", "menaruhnya di lemari", "menginjaknya"], "Tanaman perlu disiram agar tidak layu."],
+      ["Bagian tumbuhan yang menegakkan tumbuhan adalah ...", "batang", ["daun", "bunga", "buah"], "Batang membuat tumbuhan berdiri tegak."],
+      ["Tebu yang rasanya manis adalah bagian ...", "batang", ["akar", "daun", "bunga"], "Air tebu diperas dari batangnya."],
+      ["Bunga yang harum dan sering ditanam di halaman adalah ...", "melati", ["bayam", "singkong", "padi"], "Melati berwarna putih dan harum."],
+      ["Padi menghasilkan beras. Beras dimasak menjadi ...", "nasi", ["roti", "susu", "teh"], "Nasi adalah makanan pokok kita."],
+      ["Tumbuhan baru dapat tumbuh dari ...", "biji", ["batu", "plastik", "kaca"], "Biji yang ditanam bisa tumbuh menjadi tumbuhan baru."],
+      ["Pohon besar yang rindang bisa menjadi tempat untuk ...", "berteduh", ["berenang", "memasak", "tidur malam"], "Daunnya yang lebat melindungi kita dari panas."]
+    ])
+  );
+  IPAS[2].push(
+    bankTopic("i2-langit", "Matahari, bulan & bintang", "🌙", { t: "Benda langit", b: "Matahari bersinar siang hari, terbit di timur dan terbenam di barat. Bulan tampak di malam hari karena memantulkan cahaya matahari. Bintang tampak kecil karena sangat jauh. Matahari juga sebuah bintang." }, [
+      ["Benda langit yang tampak siang hari dan memberi cahaya serta panas adalah ...", "matahari", ["bulan", "bintang", "pelangi"], "Matahari menerangi dan menghangatkan bumi."],
+      ["Pagi hari, matahari terbit dari arah ...", "timur", ["barat", "utara", "selatan"], "Matahari selalu muncul di timur."],
+      ["Matahari terbenam di arah ...", "barat", ["timur", "utara", "selatan"], "Sore hari matahari tenggelam di barat."],
+      ["Benda langit yang tampak terang malam hari dan bentuknya seperti berubah-ubah adalah ...", "bulan", ["matahari", "awan", "pelangi"], "Bentuk bulan bisa sabit, separuh, atau purnama."],
+      ["Bulan tampak bersinar karena ...", "memantulkan cahaya matahari", ["punya lampu sendiri", "terbakar api", "terkena listrik"], "Bulan tidak punya cahaya sendiri."],
+      ["Bulan yang tampak bulat penuh disebut ...", "bulan purnama", ["bulan sabit", "bulan baru", "gerhana"], "Purnama artinya bulan bulat penuh."],
+      ["Bulan yang tampak tipis melengkung disebut ...", "bulan sabit", ["bulan purnama", "bulan penuh", "bintang jatuh"], "Bentuknya seperti sabit."],
+      ["Bintang tampak kecil karena letaknya ...", "sangat jauh", ["sangat dekat", "di dalam laut", "di bawah awan"], "Bintang sebenarnya sangat besar, tetapi sangat jauh."],
+      ["Matahari sebenarnya adalah sebuah ...", "bintang", ["planet", "bulan", "awan"], "Matahari adalah bintang yang paling dekat dengan bumi."],
+      ["Bumi tempat kita tinggal adalah sebuah ...", "planet", ["bintang", "bulan", "komet"], "Bumi adalah planet ketiga dari matahari."],
+      ["Bayangan tubuh kita paling pendek pada waktu ...", "tengah hari", ["pagi hari", "sore hari", "malam hari"], "Tengah hari matahari ada tepat di atas kita."],
+      ["Kita tidak boleh menatap matahari secara langsung karena ...", "dapat merusak mata", ["membuat rambut rontok", "membuat lapar", "membuat mengantuk"], "Cahaya matahari sangat kuat untuk mata."],
+      ["Kumpulan bintang yang membentuk pola disebut ...", "rasi bintang", ["tata surya", "awan", "pelangi"], "Contohnya rasi bintang Biduk."],
+      ["Manfaat matahari bagi kita adalah ...", "menerangi dan menghangatkan bumi", ["membuat malam lebih gelap", "membuat hujan es", "mematikan tumbuhan"], "Matahari juga membantu tumbuhan membuat makanan."],
+      ["Saat malam hari, bagian bumi tempat kita tinggal sedang ...", "membelakangi matahari", ["menghadap matahari", "berhenti berputar", "tertutup awan selamanya"], "Bumi berputar, jadi ada bagian yang siang dan malam."]
+    ])
+  );
+  IPAS[3].push(
+    bankTopic("i3-sampah", "Sampah & menjaga lingkungan", "♻️", { t: "Sampah dan 3R", b: "Sampah organik mudah membusuk (sisa makanan, daun). Sampah anorganik sulit membusuk (plastik, kaleng, kaca). 3R: reduce = mengurangi, reuse = memakai kembali, recycle = mendaur ulang." }, [
+      ["Sampah yang mudah membusuk disebut sampah ...", "organik", ["anorganik", "plastik", "logam"], "Sampah organik berasal dari makhluk hidup."],
+      ["Contoh sampah organik adalah ...", "kulit pisang", ["botol plastik", "kaleng minuman", "pecahan kaca"], "Kulit pisang mudah membusuk."],
+      ["Contoh sampah anorganik adalah ...", "botol plastik", ["daun kering", "sisa nasi", "kulit jeruk"], "Plastik sulit membusuk."],
+      ["3R adalah reduce, reuse, dan ...", "recycle", ["remove", "return", "relax"], "Recycle artinya mendaur ulang."],
+      ["Reuse artinya ...", "memakai kembali", ["mengurangi", "mendaur ulang", "membuang"], "Contoh: memakai kantong belanja berulang kali."],
+      ["Reduce artinya ...", "mengurangi", ["mendaur ulang", "memakai kembali", "membakar"], "Contoh: mengurangi pemakaian plastik."],
+      ["Recycle artinya ...", "mendaur ulang", ["mengurangi", "membuang", "menimbun"], "Contoh: kertas bekas diolah menjadi kertas baru."],
+      ["Memakai kantong belanja kain berkali-kali termasuk ...", "reuse", ["recycle", "membuang sampah", "membakar sampah"], "Kantong yang sama dipakai kembali."],
+      ["Sampah organik dapat diolah menjadi ...", "pupuk kompos", ["botol baru", "kaca", "plastik"], "Kompos membuat tanah subur."],
+      ["Sungai yang penuh sampah dapat menyebabkan ...", "banjir", ["udara sejuk", "tanah subur", "air jernih"], "Sampah menyumbat aliran air."],
+      ["Tempat sampah berwarna hijau biasanya untuk sampah ...", "organik", ["anorganik", "berbahaya", "kaca"], "Hijau untuk sampah organik, kuning untuk anorganik."],
+      ["Baterai bekas termasuk sampah ...", "berbahaya (B3)", ["organik", "kompos", "makanan"], "Baterai mengandung bahan kimia berbahaya."],
+      ["Menanam pohon bermanfaat untuk ...", "membuat udara bersih dan mencegah banjir", ["menambah sampah", "membuat udara panas", "mengotori sungai"], "Akar pohon menyerap air dan daunnya membersihkan udara."],
+      ["Ken dan tetangga membersihkan selokan bersama-sama. Kegiatan ini disebut ...", "gotong royong", ["petak umpet", "tamasya", "berbelanja"], "Gotong royong adalah bekerja bersama."],
+      ["Membakar sampah plastik tidak baik karena ...", "asapnya mencemari udara", ["membuat tanah subur", "menghasilkan pupuk", "membuat air jernih"], "Asap plastik berbahaya bagi pernapasan."]
+    ])
+  );
+  IPAS[4].push(
+    bankTopic("i4-magnet", "Magnet", "🧲", { t: "Gaya magnet", b: "Magnet menarik benda dari besi atau baja (benda magnetis). Magnet punya kutub utara dan selatan. Kutub sejenis tolak-menolak, kutub berbeda tarik-menarik. Kompas memakai jarum magnet." }, [
+      ["Magnet dapat menarik benda yang terbuat dari ...", "besi", ["kayu", "plastik", "kertas"], "Besi dan baja ditarik magnet."],
+      ["Benda yang dapat ditarik magnet disebut benda ...", "magnetis", ["nonmagnetis", "isolator", "lentur"], "Contohnya paku dan jarum."],
+      ["Benda yang tidak ditarik magnet adalah ...", "penghapus karet", ["paku", "jarum", "peniti"], "Karet bukan benda magnetis."],
+      ["Setiap magnet memiliki dua kutub, yaitu ...", "utara dan selatan", ["timur dan barat", "atas dan bawah", "kiri dan kanan"], "Kutub magnet disebut utara (U) dan selatan (S)."],
+      ["Kutub utara didekatkan dengan kutub utara akan ...", "tolak-menolak", ["tarik-menarik", "menempel", "diam saja"], "Kutub sejenis saling menolak."],
+      ["Kutub utara didekatkan dengan kutub selatan akan ...", "tarik-menarik", ["tolak-menolak", "meledak", "berputar"], "Kutub berbeda saling menarik."],
+      ["Bagian magnet yang gaya tariknya paling kuat adalah ...", "kedua ujungnya (kutub)", ["bagian tengah", "semua bagian sama", "bagian samping"], "Gaya magnet paling kuat di kutubnya."],
+      ["Alat penunjuk arah yang memakai magnet adalah ...", "kompas", ["termometer", "jam", "timbangan"], "Jarum kompas adalah magnet kecil."],
+      ["Jarum kompas selalu menunjuk arah ...", "utara dan selatan", ["timur dan barat", "atas dan bawah", "matahari"], "Jarum kompas dipengaruhi magnet bumi."],
+      ["Membuat magnet dengan cara menggosok paku memakai magnet harus dilakukan ...", "searah dan berulang-ulang", ["bolak-balik dengan cepat", "memutar secara acak", "satu kali saja"], "Gosokan searah membuat paku menjadi magnet."],
+      ["Magnet yang dibuat dengan mengalirkan listrik melalui kawat yang dililitkan disebut ...", "elektromagnet", ["magnet batang", "magnet alam", "kompas"], "Elektromagnet hanya bekerja saat ada arus listrik."],
+      ["Contoh pemanfaatan magnet di rumah adalah ...", "penutup pintu kulkas", ["sendok makan", "sapu ijuk", "gelas kaca"], "Karet pintu kulkas berisi magnet agar menutup rapat."],
+      ["Gaya magnet dapat menembus benda tipis seperti ...", "kertas", ["tembok tebal", "lemari besi tebal", "batu besar"], "Magnet tetap menarik paku walau dihalangi kertas."],
+      ["Seira menjatuhkan banyak jarum di lantai. Alat yang paling membantu mengumpulkannya adalah ...", "magnet", ["lem", "kertas", "gunting"], "Magnet menarik jarum yang terbuat dari besi."],
+      ["Magnet dapat kehilangan kemagnetannya jika ...", "dipanaskan atau sering dibanting", ["disimpan dengan rapi", "dibungkus kain", "diletakkan di meja"], "Panas dan benturan merusak susunan magnet."]
+    ])
+  );
+  IPAS[5].push(
+    bankTopic("i5-sda", "Sumber daya alam", "⛏️", { t: "Kekayaan alam kita", b: "SDA dapat diperbarui: air, tumbuhan, hewan. SDA tidak dapat diperbarui: minyak bumi, batu bara, logam. SDA harus dipakai dengan hemat dan dijaga, misalnya dengan reboisasi dan tebang pilih." }, [
+      ["Sumber daya alam yang dapat diperbarui adalah ...", "air", ["minyak bumi", "batu bara", "emas"], "Air terus berputar dalam siklus air."],
+      ["Sumber daya alam yang tidak dapat diperbarui adalah ...", "minyak bumi", ["hutan", "ikan", "air"], "Minyak bumi butuh jutaan tahun untuk terbentuk."],
+      ["Batu bara terbentuk dari ...", "sisa tumbuhan purba selama jutaan tahun", ["air laut yang membeku", "pasir yang dipanaskan", "batu kapur yang dicat"], "Tumbuhan purba tertimbun dan berubah menjadi batu bara."],
+      ["Contoh sumber daya alam hayati adalah ...", "hewan dan tumbuhan", ["emas dan perak", "pasir dan batu", "minyak dan gas"], "Hayati artinya berasal dari makhluk hidup."],
+      ["Contoh sumber daya alam nonhayati adalah ...", "batu bara", ["sapi", "padi", "kayu jati"], "Batu bara adalah benda tak hidup."],
+      ["Energi alternatif yang ramah lingkungan adalah ...", "tenaga surya", ["batu bara", "minyak tanah", "bensin"], "Cahaya matahari tidak akan habis dan tidak berasap."],
+      ["Penebangan hutan secara liar dapat menyebabkan ...", "banjir dan tanah longsor", ["udara makin bersih", "sungai makin jernih", "hewan makin banyak"], "Tanpa akar pohon, tanah mudah longsor."],
+      ["Cara melestarikan hutan adalah ...", "tebang pilih dan reboisasi", ["membakar hutan", "menebang semua pohon", "membuang sampah ke hutan"], "Pohon ditebang secukupnya, lalu ditanam kembali."],
+      ["Reboisasi artinya ...", "menanam kembali hutan yang gundul", ["menebang pohon tua", "memburu hewan", "membangun jalan"], "Reboisasi menghijaukan hutan lagi."],
+      ["Minyak bumi diolah menjadi ...", "bensin dan solar", ["gula dan garam", "kertas dan kain", "kaca dan keramik"], "Bensin dan solar dipakai untuk kendaraan."],
+      ["Cara hemat listrik di rumah adalah ...", "mematikan lampu yang tidak dipakai", ["menyalakan TV seharian", "membuka kulkas lama-lama", "menyalakan lampu siang hari"], "Listrik dihasilkan dari SDA yang harus dihemat."],
+      ["PLTA menghasilkan listrik dengan memanfaatkan tenaga ...", "air", ["angin", "surya", "panas bumi"], "PLTA = Pembangkit Listrik Tenaga Air."],
+      ["Kincir angin dipakai untuk menghasilkan listrik dari tenaga ...", "angin", ["air", "matahari", "batu bara"], "Angin memutar baling-baling kincir."],
+      ["Daerah di Indonesia yang terkenal sebagai penghasil timah adalah Kepulauan ...", "Bangka Belitung", ["Seribu", "Karimunjawa", "Mentawai"], "Bangka Belitung adalah penghasil timah terbesar di Indonesia."],
+      ["Menangkap ikan dengan bom berbahaya karena ...", "merusak terumbu karang", ["membuat ikan bertambah", "menjernihkan laut", "menyuburkan rumput laut"], "Terumbu karang adalah rumah ikan."]
+    ])
+  );
+  IPAS[6].push(
+    bankTopic("i6-gerak", "Sistem gerak manusia", "🦴", { t: "Tulang dan otot", b: "Rangka menegakkan tubuh dan melindungi organ. Tulang adalah alat gerak pasif, otot alat gerak aktif. Sendi menghubungkan tulang: engsel (lutut), peluru (bahu), putar (leher). Kalsium membuat tulang kuat." }, [
+      ["Rangka manusia berfungsi untuk ...", "menegakkan tubuh dan melindungi organ", ["mencerna makanan", "memompa darah", "menyaring udara"], "Tanpa rangka, tubuh tidak bisa berdiri tegak."],
+      ["Tulang yang melindungi otak adalah ...", "tengkorak", ["tulang rusuk", "tulang paha", "tulang belakang"], "Tengkorak berbentuk seperti helm untuk otak."],
+      ["Tulang rusuk melindungi ...", "jantung dan paru-paru", ["otak", "mata", "ginjal saja"], "Tulang rusuk membentuk rongga dada."],
+      ["Tulang terpanjang pada tubuh manusia adalah ...", "tulang paha", ["tulang lengan", "tulang rusuk", "tulang betis"], "Tulang paha (femur) adalah tulang terpanjang."],
+      ["Hubungan antartulang disebut ...", "sendi", ["otot", "urat", "kulit"], "Sendi membuat tulang bisa digerakkan."],
+      ["Sendi pada lutut disebut sendi ...", "engsel", ["peluru", "putar", "geser"], "Lutut bergerak ke satu arah seperti engsel pintu."],
+      ["Sendi pada bahu disebut sendi ...", "peluru", ["engsel", "putar", "mati"], "Bahu bisa bergerak ke segala arah."],
+      ["Sendi antara tulang leher dan tengkorak yang membuat kepala bisa menoleh disebut sendi ...", "putar", ["engsel", "peluru", "mati"], "Kepala bisa berputar menoleh ke kiri dan kanan."],
+      ["Tulang disebut alat gerak ...", "pasif", ["aktif", "otomatis", "cepat"], "Tulang hanya bergerak jika digerakkan otot."],
+      ["Otot disebut alat gerak aktif karena ...", "dapat berkontraksi untuk menggerakkan tulang", ["sangat keras", "tidak bisa bergerak", "berisi udara"], "Otot memendek dan memanjang untuk menarik tulang."],
+      ["Kelainan tulang belakang yang melengkung ke samping disebut ...", "skoliosis", ["osteoporosis", "patah tulang", "rakitis"], "Skoliosis bisa terjadi karena posisi duduk yang salah."],
+      ["Tulang yang rapuh dan mudah patah, misalnya karena kurang kalsium, disebut ...", "osteoporosis", ["skoliosis", "flu", "batuk"], "Osteoporosis artinya tulang keropos."],
+      ["Makanan yang baik untuk tulang karena banyak kalsium adalah ...", "susu dan ikan teri", ["permen", "keripik", "minuman bersoda"], "Kalsium membuat tulang kuat."],
+      ["Duduk membungkuk saat menulis dalam waktu lama dapat menyebabkan ...", "kelainan tulang belakang", ["rambut rontok", "gigi berlubang", "kuku patah"], "Biasakan duduk tegak saat belajar."],
+      ["Saat Ken menendang bola, otot kakinya bekerja dengan cara ...", "berkontraksi dan berelaksasi bergantian", ["diam tidak bergerak", "mengeluarkan udara", "mengeras selamanya"], "Otot bekerja berpasangan: satu mengerut, yang lain mengendur."]
+    ])
+  );
+
+  EN[1].push(
+    bankTopic("e1-toys", "Toys & pets", "🧸", { t: "Mainan dan hewan peliharaan", b: "doll = boneka, ball = bola, kite = layang-layang, teddy bear = boneka beruang. cat = kucing, kitten = anak kucing, dog = anjing, puppy = anak anjing, rabbit = kelinci, fish = ikan." }, [
+      ["“Boneka” in English is ...", "doll", ["ball", "kite", "car"], "boneka = doll."],
+      ["“Bola” in English is ...", "ball", ["doll", "bike", "robot"], "bola = ball."],
+      ["“Layang-layang” in English is ...", "kite", ["kitten", "cake", "cat"], "layang-layang = kite."],
+      ["🚗 (mainan) in English is a ...", "toy car", ["toy bus", "teddy bear", "yo-yo"], "mobil mainan = toy car."],
+      ["🧸 is a ...", "teddy bear", ["doll", "ball", "robot"], "boneka beruang = teddy bear."],
+      ["🐱 is a ...", "cat", ["dog", "rabbit", "fish"], "kucing = cat."],
+      ["🐰 is a ...", "rabbit", ["cat", "bird", "turtle"], "kelinci = rabbit."],
+      ["🐢 is a ...", "turtle", ["rabbit", "fish", "snake"], "kura-kura = turtle."],
+      ["🐟 is a ...", "fish", ["bird", "cat", "frog"], "ikan = fish."],
+      ["🐦 is a ...", "bird", ["fish", "dog", "duck"], "burung = bird."],
+      ["“Anak kucing” in English is ...", "kitten", ["puppy", "kite", "kitchen"], "anak kucing = kitten."],
+      ["“Anak anjing” in English is ...", "puppy", ["kitten", "poppy", "parrot"], "anak anjing = puppy."],
+      ["I fly my ... in the sky. 🪁", "kite", ["doll", "fish", "bed"], "Layang-layang diterbangkan di langit."],
+      ["My pet says “meow”. It is a ...", "cat", ["dog", "duck", "cow"], "Kucing berbunyi meong."],
+      ["My pet says “woof”. It is a ...", "dog", ["cat", "bird", "fish"], "Anjing berbunyi guk guk (woof)."]
+    ], "en")
+  );
+  EN[2].push(
+    bankTopic("e2-transport", "Transportation", "🚌", { t: "Kendaraan", b: "bicycle = sepeda, motorcycle = sepeda motor, car = mobil, bus = bus, train = kereta, ship = kapal, boat = perahu, airplane = pesawat. A plane flies in the sky, a ship sails on the sea." }, [
+      ["🚲 in English is ...", "bicycle", ["bus", "car", "boat"], "sepeda = bicycle."],
+      ["🚌 in English is ...", "bus", ["train", "bike", "plane"], "bus = bus."],
+      ["✈️ in English is ...", "airplane", ["helicopter", "ship", "bus"], "pesawat = airplane."],
+      ["🚆 in English is ...", "train", ["truck", "boat", "taxi"], "kereta = train."],
+      ["🚢 in English is ...", "ship", ["train", "car", "bike"], "kapal = ship."],
+      ["“Sepeda motor” in English is ...", "motorcycle", ["bicycle", "motorboat", "minibus"], "sepeda motor = motorcycle."],
+      ["“Perahu” in English is ...", "boat", ["bus", "boot", "bike"], "perahu = boat."],
+      ["A plane flies in the ...", "sky", ["sea", "road", "river"], "Pesawat terbang di langit."],
+      ["A ship sails on the ...", "sea", ["sky", "road", "rail"], "Kapal berlayar di laut."],
+      ["A car runs on the ...", "road", ["sea", "sky", "river"], "Mobil berjalan di jalan raya."],
+      ["I ride my ... to school. 🚲", "bicycle", ["plane", "ship", "train"], "Ke sekolah naik sepeda."],
+      ["🚑 is an ...", "ambulance", ["fire truck", "police car", "taxi"], "ambulans = ambulance."],
+      ["🚒 is a ...", "fire truck", ["ambulance", "bus", "tractor"], "mobil pemadam kebakaran = fire truck."],
+      ["🚕 is a ...", "taxi", ["bus", "tractor", "boat"], "taksi = taxi."],
+      ["🚁 is a ...", "helicopter", ["airplane", "rocket", "balloon"], "helikopter = helicopter."]
+    ], "en")
+  );
+  EN[3].push(
+    bankTopic("e3-hobby", "Hobbies & sports", "⚽", { t: "Hobi dan olahraga", b: "reading = membaca, drawing = menggambar, singing = bernyanyi, swimming = berenang, cycling = bersepeda, fishing = memancing, dancing = menari. What is your hobby? = Apa hobimu? My hobby is reading." }, [
+      ["“Berenang” in English is ...", "swimming", ["running", "singing", "reading"], "berenang = swimming."],
+      ["“Membaca” in English is ...", "reading", ["writing", "riding", "drawing"], "membaca = reading."],
+      ["“Menggambar” in English is ...", "drawing", ["dancing", "driving", "drinking"], "menggambar = drawing."],
+      ["“Bernyanyi” in English is ...", "singing", ["sleeping", "swimming", "sitting"], "bernyanyi = singing."],
+      ["⚽ in English is ...", "football", ["basketball", "badminton", "volleyball"], "sepak bola = football."],
+      ["🏸 in English is ...", "badminton", ["tennis", "football", "golf"], "bulu tangkis = badminton."],
+      ["🏀 in English is ...", "basketball", ["baseball", "football", "volleyball"], "bola basket = basketball."],
+      ["I love books. My hobby is ...", "reading", ["swimming", "cooking", "fishing"], "Suka buku berarti suka membaca."],
+      ["Seira has a guitar. Her hobby is ...", "playing the guitar", ["playing football", "swimming", "drawing"], "Gitar dipakai untuk bermain musik."],
+      ["“What is your hobby?” artinya ...", "Apa hobimu?", ["Siapa namamu?", "Berapa umurmu?", "Di mana rumahmu?"], "hobby = hobi."],
+      ["“I like cooking.” artinya ...", "Saya suka memasak.", ["Saya suka mencuci.", "Saya suka makan.", "Saya suka membaca."], "cooking = memasak."],
+      ["Ken goes to the pool every Sunday. Ken likes ...", "swimming", ["painting", "reading", "gardening"], "Kolam renang untuk berenang."],
+      ["“Bersepeda” in English is ...", "cycling", ["running", "climbing", "skating"], "bersepeda = cycling."],
+      ["“Memancing” in English is ...", "fishing", ["fixing", "flying", "fighting"], "memancing = fishing."],
+      ["“Menari” in English is ...", "dancing", ["drawing", "diving", "driving"], "menari = dancing."]
+    ], "en")
+  );
+  EN[4].push(
+    bankTopic("e4-jobs", "Jobs", "👩‍🏫", { t: "Pekerjaan", b: "teacher = guru, doctor = dokter, nurse = perawat, pilot = pilot, chef = koki, farmer = petani, fisherman = nelayan, firefighter = pemadam kebakaran, tailor = penjahit, mechanic = montir." }, [
+      ["“Dokter” in English is ...", "doctor", ["teacher", "driver", "farmer"], "dokter = doctor."],
+      ["A ... teaches students at school.", "teacher", ["pilot", "chef", "nurse"], "Guru mengajar murid di sekolah."],
+      ["A ... flies an airplane.", "pilot", ["driver", "sailor", "farmer"], "Pilot menerbangkan pesawat."],
+      ["A ... cooks food in a restaurant.", "chef", ["doctor", "police officer", "pilot"], "Koki memasak di restoran."],
+      ["A ... grows rice and vegetables.", "farmer", ["fisherman", "tailor", "dentist"], "Petani menanam padi dan sayur."],
+      ["A ... catches fish in the sea.", "fisherman", ["farmer", "firefighter", "baker"], "Nelayan menangkap ikan di laut."],
+      ["A ... puts out fires.", "firefighter", ["police officer", "postman", "pilot"], "Petugas pemadam kebakaran memadamkan api."],
+      ["A ... takes care of our teeth.", "dentist", ["doctor", "tailor", "driver"], "Dokter gigi merawat gigi."],
+      ["A ... makes clothes.", "tailor", ["chef", "baker", "nurse"], "Penjahit membuat baju."],
+      ["A ... helps the doctor take care of patients.", "nurse", ["pilot", "farmer", "driver"], "Perawat membantu dokter."],
+      ["“Polisi” in English is ...", "police officer", ["postman", "firefighter", "soldier"], "polisi = police officer."],
+      ["Where does a doctor work?", "in a hospital", ["on a farm", "in a bakery", "on a ship"], "Dokter bekerja di rumah sakit."],
+      ["Where does a farmer work?", "in the rice field", ["in the hospital", "in the airport", "in the classroom"], "Petani bekerja di sawah."],
+      ["My father fixes cars. He is a ...", "mechanic", ["chef", "pilot", "teacher"], "Montir memperbaiki mobil."],
+      ["Ken: “I want to be a doctor.” Ken ingin menjadi ...", "dokter", ["guru", "pilot", "koki"], "doctor = dokter."]
+    ], "en")
+  );
+  EN[5].push(
+    bankTopic("e5-compare", "Comparatives (bigger, taller)", "📐", { t: "Membandingkan", b: "Kata pendek + -er + than: tall → taller, big → bigger, happy → happier. Kata panjang memakai more: beautiful → more beautiful. Bentuk khusus: good → better, bad → worse." }, [
+      ["tall → ...", "taller", ["more tall", "tallest", "talling"], "Kata pendek ditambah -er."],
+      ["small → ...", "smaller", ["more small", "smallest", "smalling"], "small + er = smaller."],
+      ["An elephant is ... than a cat.", "bigger", ["big", "biggest", "more big"], "big → bigger (huruf g digandakan)."],
+      ["Ken is 150 cm. Seira is 135 cm. Ken is ... than Seira.", "taller", ["shorter", "tallest", "more tall"], "150 cm lebih tinggi dari 135 cm."],
+      ["Ken is 150 cm. Seira is 135 cm. Seira is ... than Ken.", "shorter", ["taller", "shortest", "more short"], "Seira lebih pendek."],
+      ["beautiful → ...", "more beautiful", ["beautifuller", "most beautiful", "beautifulest"], "Kata panjang memakai more."],
+      ["good → ...", "better", ["gooder", "best", "more good"], "good → better adalah bentuk khusus."],
+      ["bad → ...", "worse", ["badder", "worst", "more bad"], "bad → worse adalah bentuk khusus."],
+      ["hot → ...", "hotter", ["hoter", "hottest", "more hot"], "hot → hotter (huruf t digandakan)."],
+      ["happy → ...", "happier", ["happyer", "happiest", "more happy"], "Huruf y diganti i, lalu + er."],
+      ["A car is ... than a bicycle.", "faster", ["slower", "fastest", "more fast"], "Mobil lebih cepat dari sepeda."],
+      ["A turtle is ... than a rabbit.", "slower", ["faster", "slowest", "more slow"], "Kura-kura lebih lambat dari kelinci."],
+      ["The sun is ... than the moon.", "bigger", ["smaller", "biggest", "more big"], "Matahari jauh lebih besar dari bulan."],
+      ["expensive → ...", "more expensive", ["expensiver", "most expensive", "expensivest"], "Kata panjang memakai more."],
+      ["“Lebih tua” in English is ...", "older", ["oldest", "younger", "more old"], "old → older."]
+    ], "en")
+  );
+  EN[6].push(
+    bankTopic("e6-invite", "Invitations & polite requests", "💌", { t: "Mengajak dan meminta dengan sopan", b: "Mengajak: Would you like to ...? Let's ...! Menerima: Sure, I'd love to. Menolak: Sorry, I can't. Meminta: Can you ..., please? May I ...? Jawaban terima kasih: You're welcome." }, [
+      ["“Would you like to come to my party?” Kalimat ini adalah ...", "ajakan (invitation)", ["permintaan maaf (apology)", "perintah (command)", "salam (greeting)"], "Would you like to ...? dipakai untuk mengajak."],
+      ["Cara sopan menerima ajakan adalah ...", "Sure, I'd love to.", ["Sorry, I can't.", "No, thank you.", "I don't know you."], "I'd love to = aku mau sekali."],
+      ["Cara sopan menolak ajakan adalah ...", "Sorry, I can't. I have to study.", ["Go away!", "I don't like you.", "Never ask me again."], "Menolak dengan maaf dan alasan."],
+      ["“Can you help me, please?” is used to ...", "ask for help", ["say goodbye", "say thank you", "say sorry"], "Can you help me? = bisakah kamu membantuku?"],
+      ["“May I borrow your pencil?” The polite answer is ...", "Sure, here you are.", ["No way!", "Who are you?", "Give it back now."], "Here you are = ini dia."],
+      ["“Thank you very much.” The answer is ...", "You're welcome.", ["I'm sorry.", "Goodbye.", "Me too."], "You're welcome = sama-sama."],
+      ["“Let's go to the library!” artinya ...", "Ayo pergi ke perpustakaan!", ["Saya pergi ke perpustakaan.", "Jangan pergi ke perpustakaan!", "Kamu di perpustakaan?"], "Let's = ayo."],
+      ["Ken wants to open the window. He asks, “... I open the window, please?”", "May", ["Do", "Am", "Does"], "May I ...? dipakai untuk meminta izin."],
+      ["“Please come to my birthday party on Sunday at 4 p.m.” When is the party?", "Sunday at 4 p.m.", ["Saturday at 4 p.m.", "Sunday at 4 a.m.", "Monday at 3 p.m."], "p.m. artinya sore atau malam."],
+      ["“Would you like some cake?” A polite yes is ...", "Yes, please.", ["Yes, I cake.", "Give me now!", "Cake is cake."], "Yes, please = ya, mau."],
+      ["Kata “please” dipakai agar permintaan terdengar ...", "sopan", ["marah", "kasar", "sedih"], "Please = tolong / silakan."],
+      ["“Could you close the door, please?” artinya ...", "Bisakah kamu menutup pintu?", ["Bisakah kamu membuka pintu?", "Pintunya rusak.", "Di mana pintunya?"], "close = menutup."],
+      ["“I'm sorry, I'm late.” is used to ...", "apologize", ["invite someone", "ask for help", "give directions"], "I'm sorry = maaf."],
+      ["Seira: “Shall we play badminton?” Ken: “Good idea!” Ken ... the invitation.", "accepts", ["refuses", "forgets", "writes"], "Good idea! berarti Ken menerima ajakan."],
+      ["Invitation card: “Date: 20 December. Place: Ken's house.” Where is the party?", "at Ken's house", ["at school", "at the park", "at Seira's house"], "Place = tempat."]
+    ], "en")
+  );
+
   const SUBJECTS = [
     { id: 'mtk', name: 'Matematika', icon: '🧮', color: '#BFD7FF', grades: MATH },
     { id: 'bindo', name: 'Bahasa Indonesia', icon: '📖', color: '#FFD6E0', grades: BINDO },

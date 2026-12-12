@@ -1,11 +1,11 @@
-/* PintarKu v1.9 — aplikasi belajar kelas 1–6 + Persiapan TKA, Asah Otak, paket sekolah, hadiah berkategori
+/* PintarKu v1.11 — aplikasi belajar kelas 1–6 + Persiapan TKA, Asah Otak, paket sekolah, hadiah berkategori
    Created by CreanovativeCo. Data tersimpan di perangkat (offline). */
 (function () {
   'use strict';
   const C = window.PK_CONTENT;
   const CFG = window.PK_CONFIG || {};
   const BUILTIN_PACKS = window.PK_PACKS || [];
-  const VERSION = '1.9';
+  const VERSION = '1.11';
   const KEY = 'pintarku.v1';
   const AVATARS = ['🦊', '🐼', '🐯', '🐰', '🦄', '🐸', '🐧', '🦁', '🐨', '🐙', '🦋', '🐬'];
   const CALLS = ['Mommy & Daddy', 'Mommy', 'Daddy', 'Mama', 'Ayah', 'Umi', 'Abi'];
